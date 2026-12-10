@@ -1,0 +1,3568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文脈 LitThread — 文獻脈絡整理工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg-page: #F6F3EC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EFECE4;
+  --bg-hover: #F2EEE5;
+  --border: #E2DDD0;
+  --border-strong: #CCC5B5;
+  --ink-primary: #1D232A;
+  --ink-secondary: #535E69;
+  --ink-muted: #7C858F;
+  --accent: #2E6F65;
+  --accent-soft: #E8F2F0;
+  --accent-warm: #B85D3B;
+  --gold: #C68B2C;
+  --shadow-sm: 0 1px 2px rgba(29, 35, 42, 0.05);
+  --shadow-md: 0 6px 20px rgba(29, 35, 42, 0.08);
+  --shadow-lg: 0 16px 40px rgba(29, 35, 42, 0.14);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ===== Layout Shell ===== */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ===== Topbar ===== */
+.topbar {
+  height: 60px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 20;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #2E6F65 0%, #295985 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(46, 111, 101, 0.25);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.2;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.brand-title span.en {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+}
+
+.brand-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-wrap {
+  flex: 1;
+  max-width: 440px;
+  position: relative;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 34px 0 34px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.search-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(46, 111, 101, 0.12);
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-clear.visible {
+  display: flex;
+}
+
+.search-clear:hover {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #245B53;
+  border-color: #245B53;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn-ghost:hover {
+  background: var(--bg-subtle);
+  border-color: transparent;
+}
+
+.btn-sm {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.btn-danger {
+  color: #B43C3C;
+  border-color: #E8C5C5;
+  background: #FFF9F9;
+}
+
+.btn-danger:hover {
+  background: #FDECEC;
+}
+
+/* Dropdown */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 210px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  display: none;
+  z-index: 40;
+}
+
+.dropdown.open .dropdown-menu {
+  display: block;
+}
+
+.dropdown-item {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdown-item:hover {
+  background: var(--bg-hover);
+}
+
+.dropdown-item small {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.dropdown-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+/* ===== Main Body 3-Pane Layout ===== */
+.workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ===== Left Sidebar ===== */
+.sidebar {
+  width: 266px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px 14px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stat-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.stat-num {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.1;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin: 0 0 8px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reset-link {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+  font-weight: 500;
+}
+
+.reset-link:hover {
+  text-decoration: underline;
+}
+
+.filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.filter-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s;
+}
+
+.filter-item:hover {
+  background: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.filter-item.active {
+  background: var(--accent-soft);
+  border-color: rgba(46, 111, 101, 0.25);
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.filter-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.filter-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+
+.filter-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  background: var(--bg-page);
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.filter-item.active .filter-count {
+  background: #fff;
+  color: var(--accent);
+}
+
+.toggle-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-primary);
+}
+
+.toggle-pill input {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.status-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.status-pill {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  text-align: center;
+}
+
+.status-pill:hover {
+  background: var(--bg-hover);
+}
+
+.status-pill.active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: #fff;
+}
+
+/* ===== Center Main Pane ===== */
+.main-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.view-bar {
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.view-tabs {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  padding: 3px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.view-tab {
+  border: none;
+  background: transparent;
+  padding: 6px 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+
+.view-tab:hover {
+  color: var(--ink-primary);
+}
+
+.view-tab.active {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.view-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.active-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.chip button {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.view-content {
+  flex: 1;
+  overflow: auto;
+  padding: 18px 20px 36px;
+}
+
+/* ===== View 1: Thread Graph ===== */
+.graph-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.graph-header {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #FCFBF8;
+}
+
+.graph-header h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.graph-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.graph-scroll {
+  overflow-x: auto;
+  padding: 8px 12px 14px;
+  background: radial-gradient(circle at 1px 1px, #E9E4D9 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.graph-svg {
+  display: block;
+}
+
+.graph-node {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.graph-node.dimmed {
+  opacity: 0.22;
+}
+
+.graph-edge {
+  fill: none;
+  stroke-linecap: round;
+  transition: opacity 0.2s, stroke-width 0.2s;
+}
+
+.graph-edge.dimmed {
+  opacity: 0.1;
+}
+
+.graph-edge.highlighted {
+  opacity: 1 !important;
+  stroke-width: 2.6 !important;
+}
+
+/* Research Gaps Strip */
+.gaps-section-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gaps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.gap-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--accent-warm);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gap-card h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.gap-card p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.gap-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.gap-link-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.gap-link-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* ===== View 2: Spatial Transect ===== */
+.transect-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.transect-svg-wrap {
+  padding: 14px 16px 10px;
+  overflow-x: auto;
+  background: linear-gradient(180deg, #F4F7FA 0%, #FFFFFF 55%, #F7F4EE 100%);
+}
+
+.zone-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border);
+  background: #FCFBF8;
+}
+
+.zone-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.zone-btn:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.zone-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px rgba(46, 111, 101, 0.14);
+}
+
+.zone-btn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.zone-pos {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.zone-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.zone-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.zone-banner h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+}
+
+.zone-banner p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+/* ===== View 3: Cards Grid ===== */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 13px;
+}
+
+.paper-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 15px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+
+.paper-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.paper-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(46, 111, 101, 0.18);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.year-badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.thread-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.star-mark {
+  color: var(--gold);
+  font-size: 13px;
+  margin-left: 4px;
+}
+
+.card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-primary);
+}
+
+.card-authors {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.card-journal {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.card-findings {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-unread { background: #F0EFEA; color: #666E76; }
+.status-reading { background: #FFF4DE; color: #9C6314; }
+.status-done { background: #E4F3EC; color: #1E6B4B; }
+
+.doi-link {
+  color: #295985;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.doi-link:hover {
+  text-decoration: underline;
+}
+
+/* ===== View 4: Matrix Table ===== */
+.matrix-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+}
+
+.matrix-table th {
+  position: sticky;
+  top: 0;
+  background: #F9F7F1;
+  border-bottom: 1px solid var(--border-strong);
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.matrix-table th:hover {
+  color: var(--ink-primary);
+  background: var(--bg-subtle);
+}
+
+.matrix-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  font-size: 12.5px;
+}
+
+.matrix-table tr {
+  cursor: pointer;
+}
+
+.matrix-table tbody tr:hover {
+  background: #FAF8F3;
+}
+
+.matrix-table tbody tr.selected {
+  background: var(--accent-soft);
+}
+
+/* ===== Right Inspector Drawer ===== */
+.inspector {
+  width: 390px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width 0.2s ease;
+}
+
+.inspector.empty {
+  width: 330px;
+}
+
+.inspector-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FCFBF8;
+}
+
+.inspector-header span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  letter-spacing: 0.04em;
+}
+
+.inspector-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.inspector-empty-state {
+  text-align: center;
+  padding: 46px 20px;
+  color: var(--ink-muted);
+}
+
+.inspector-empty-state h3 {
+  font-family: var(--font-serif);
+  color: var(--ink-primary);
+  font-size: 16px;
+  margin: 12px 0 6px;
+}
+
+.insp-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.42;
+}
+
+.insp-meta-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+}
+
+.insp-meta-row {
+  display: flex;
+  gap: 8px;
+}
+
+.insp-meta-label {
+  color: var(--ink-muted);
+  width: 56px;
+  flex-shrink: 0;
+}
+
+.insp-section-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.insp-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rel-item {
+  border: 1px solid var(--border);
+  background: #FCFBF8;
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s;
+}
+
+.rel-item:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.rel-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.rel-item-title {
+  font-size: 12.5px;
+  color: var(--ink-primary);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.notes-area {
+  width: 100%;
+  min-height: 125px;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #FFFDF8;
+  color: var(--ink-primary);
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.notes-area:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(46, 111, 101, 0.12);
+}
+
+.save-hint {
+  font-size: 11px;
+  color: var(--ink-muted);
+  text-align: right;
+  margin-top: 4px;
+}
+
+/* ===== Modal ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 26, 32, 0.48);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+}
+
+.modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.field input, .field select, .field textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink-primary);
+}
+
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  background: #FCFBF8;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 24px;
+  background: var(--ink-primary);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: all 0.22s ease;
+  z-index: 80;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 1120px) {
+  .sidebar { width: 225px; }
+  .inspector { width: 330px; }
+}
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .inspector { width: 300px; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">脈</div>
+        <div class="brand-text">
+          <div class="brand-title">
+            文脈 <span class="en">LitThread</span>
+          </div>
+          <div class="brand-sub" id="projectSubtitle">臺東地質：卑南山至臺東外海 · 文獻脈絡整理工作台</div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="searchInput" class="search-input" type="text" placeholder="搜尋作者、篇名、地質名詞（如：卑南山、花東海脊、TAIGER）..." />
+        <button id="searchClear" class="search-clear" title="清除搜尋" aria-label="清除搜尋">&times;</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnAddPaper" class="btn btn-primary">
+          <span>＋ 新增文獻</span>
+        </button>
+
+        <div class="dropdown" id="exportDropdown">
+          <button id="btnExportMenu" class="btn">
+            <span>匯出 / 備份 ▾</span>
+          </button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item" data-export="csv">
+              <strong>匯出 CSV（Excel 相容）</strong>
+              <small>含完整欄位與個人筆記（UTF-8 BOM）</small>
+            </button>
+            <button class="dropdown-item" data-export="bibtex">
+              <strong>匯出 BibTeX (.bib)</strong>
+              <small>可直接匯入 Zotero / EndNote / LaTeX</small>
+            </button>
+            <button class="dropdown-item" data-export="markdown">
+              <strong>匯出 Markdown 脈絡報告</strong>
+              <small>依研究軸線整理之文獻回顧草稿</small>
+            </button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-export="json">
+              <strong>下載 JSON 專案備份</strong>
+              <small>保存所有新增文獻、閱讀狀態與筆記</small>
+            </button>
+            <button class="dropdown-item" id="btnImportJson">
+              <strong>匯入 JSON 備份</strong>
+              <small>從先前備份檔還原工作台</small>
+            </button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" id="btnResetData">
+              <strong style="color:#B43C3C;">重設為預設臺東資料集</strong>
+              <small>清除本機修改並恢復初始 35 篇文獻</small>
+            </button>
+          </div>
+        </div>
+        <input type="file" id="jsonFileInput" accept=".json" style="display:none" />
+      </div>
+    </header>
+
+    <!-- 3-Pane Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="statTotal">0</div>
+            <div class="stat-label">收錄文獻</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statMust">0</div>
+            <div class="stat-label">核心必讀</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statDone">0</div>
+            <div class="stat-label">已讀完</div>
+          </div>
+        </div>
+
+        <div>
+          <label class="toggle-pill">
+            <span>★ 只看核心必讀文獻</span>
+            <input type="checkbox" id="onlyMustRead" />
+          </label>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">
+            <span>研究軸線（脈絡分群）</span>
+            <button class="reset-link" id="btnClearFilters">重設篩選</button>
+          </div>
+          <div class="filter-list" id="threadFilters"></div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">
+            <span>研究演進時期</span>
+          </div>
+          <div class="filter-list" id="eraFilters"></div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">
+            <span>閱讀狀態</span>
+          </div>
+          <div class="status-pills" id="statusFilters">
+            <button class="status-pill active" data-status="all">全部</button>
+            <button class="status-pill" data-status="unread">待讀</button>
+            <button class="status-pill" data-status="reading">精讀中</button>
+            <button class="status-pill" data-status="done">已讀完</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Workspace -->
+      <main class="main-pane">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist">
+            <button class="view-tab active" data-view="graph">脈絡圖譜</button>
+            <button class="view-tab" data-view="transect">海陸構造剖面</button>
+            <button class="view-tab" data-view="cards">文獻卡片</button>
+            <button class="view-tab" data-view="matrix">結構化總表</button>
+          </div>
+
+          <div class="view-meta">
+            <div class="active-chips" id="activeChips"></div>
+            <span id="visibleCountLabel">顯示 0 / 0 篇</span>
+          </div>
+        </div>
+
+        <div class="view-content" id="viewContent"></div>
+      </main>
+
+      <!-- Right Inspector Drawer -->
+      <aside class="inspector" id="inspector">
+        <div class="inspector-header">
+          <span id="inspectorHeaderTitle">文獻詳情與脈絡筆記</span>
+          <button class="btn btn-ghost btn-sm" id="btnCloseInspector" style="display:none;">清除選取</button>
+        </div>
+        <div class="inspector-body" id="inspectorBody"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Add / Edit Paper Modal -->
+  <div class="modal-backdrop" id="paperModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">新增文獻至工作台</h3>
+        <button class="btn btn-ghost btn-sm" id="btnCloseModal">&times;</button>
+      </div>
+      <form id="paperForm">
+        <div class="modal-body">
+          <input type="hidden" id="fId" />
+          <div class="form-row">
+            <div class="field">
+              <label for="fYear">年份 *</label>
+              <input id="fYear" type="number" min="1950" max="2035" value="2025" required />
+            </div>
+            <div class="field">
+              <label for="fThread">研究軸線 *</label>
+              <select id="fThread" required></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fTitle">篇名 *</label>
+            <input id="fTitle" type="text" placeholder="請輸入論文或報告標題" required />
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="fAuthors">作者 *</label>
+              <input id="fAuthors" type="text" placeholder="例：Chen, W.-S., et al." required />
+            </div>
+            <div class="field">
+              <label for="fShortAuthor">圖譜簡稱</label>
+              <input id="fShortAuthor" type="text" placeholder="例：Chen et al." />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="fJournal">期刊／出處 *</label>
+              <input id="fJournal" type="text" placeholder="例：Tectonophysics, 850" required />
+            </div>
+            <div class="field">
+              <label for="fDoi">DOI（選填）</label>
+              <input id="fDoi" type="text" placeholder="例：10.1016/j.tecto..." />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="fMethod">研究方法／資料類型</label>
+              <input id="fMethod" type="text" placeholder="例：海洋多頻道反射震測（MCS）" />
+            </div>
+            <div class="field">
+              <label for="fZone">主要對應空間區段</label>
+              <select id="fZone"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fBuildsOn">承襲之前導文獻（可選一篇）</label>
+            <select id="fBuildsOn"></select>
+          </div>
+          <div class="field">
+            <label for="fFindings">核心重點與結論</label>
+            <textarea id="fFindings" rows="3" placeholder="簡述此文獻對卑南山至臺東外海地質脈絡的關鍵貢獻..."></textarea>
+          </div>
+          <label class="toggle-pill">
+            <span>★ 標記為核心必讀文獻</span>
+            <input type="checkbox" id="fMustRead" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="btnCancelModal">取消</button>
+          <button type="submit" class="btn btn-primary">儲存文獻</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+// 文脈 LitThread — 預載資料庫：臺東地區地質（卑南山至臺東外海）
+// 支援雙擊 index.html (file://) 與 localhost 伺服器執行
+
+window.LITTHREAD_INITIAL_DATA = {
+  project: {
+    id: "taitung-pinanshan-offshore",
+    name: "臺東地質：卑南山至臺東外海",
+    subtitle: "弧陸碰撞縫合帶（陸上卑南山礫岩・利吉混同層）至初期碰撞海域（南縱谷海槽・花東海脊・臺東峽谷）之文獻與演進脈絡",
+    updatedAt: "2026-12-10"
+  },
+
+  threads: [
+    {
+      id: "onshore-pinanshan",
+      name: "卑南山與陸上構造",
+      shortName: "卑南山・陸上",
+      color: "#B85D3B",
+      bg: "#F9EFEA",
+      description: "卑南山礫岩（小黃山）沉積物源、古應力變形、造山帶快速抬升與淺部速度構造。"
+    },
+    {
+      id: "lichi-forearc",
+      name: "利吉層與海陸對應",
+      shortName: "利吉層・弧前",
+      color: "#2E6F65",
+      bg: "#EAF4F2",
+      description: "利吉混同層成因演變（傾瀉層 vs. 碰撞混同層）及其與外海花東海脊的時空對應。"
+    },
+    {
+      id: "active-faults-geodesy",
+      name: "活動斷層與雙傾孕震",
+      shortName: "斷層・地震",
+      color: "#C97B2E",
+      bg: "#FBF2E6",
+      description: "鹿野／利吉斷層分支、西傾中央山脈斷層（2006 臺東、2022 池上地震）與 GPS 大地測量。"
+    },
+    {
+      id: "offshore-seismic",
+      name: "臺東外海震測與深部地殼",
+      shortName: "外海・震測",
+      color: "#295985",
+      bg: "#EAF1F7",
+      description: "TAICRUST、ACT、TAIGER 海陸震測剖面，解析南縱谷海槽、花東海脊、臺東海槽與花東海盆。"
+    },
+    {
+      id: "canyon-terraces",
+      name: "臺東峽谷與海階隆升",
+      shortName: "峽谷・海階",
+      color: "#3F7856",
+      bg: "#ECF5F0",
+      description: "卑南溪—臺東峽谷源至匯濁流、3,000 年古地震紀錄，以及臺東海岸全新世海階極速隆升。"
+    },
+    {
+      id: "local-maps-theses",
+      name: "官方圖資與中文論文",
+      shortName: "圖資・論文",
+      color: "#6A5282",
+      bg: "#F2EEF7",
+      description: "經濟部地調所五萬分之一《臺東、知本》圖幅、特刊與臺灣大學、中央大學關鍵碩博士論文。"
+    }
+  ],
+
+  eras: [
+    { id: "1980s", label: "1980s 奠基期", range: [1980, 1990], summary: "確立卑南山礫岩碰撞擠壓變形與利吉混同層傾瀉成因假說。" },
+    { id: "1990s-2002", label: "1990s–2002 海陸聯測期", range: [1991, 2002], summary: "TAICRUST／ACT 海洋震測與 GPS 速度場建立「以海證陸」弧陸碰撞模型。" },
+    { id: "2003-2018", label: "2003–2018 活動構造與深部成像期", range: [2003, 2018], summary: "精繪鹿野／利吉斷層、2006 地震揭露西傾斷層、TAIGER 深部成像與臺東峽谷古地震。" },
+    { id: "2019-present", label: "2019–至今 雙傾系統與高解析重建", range: [2019, 2026], summary: "2022 池上地震證實西傾構造主控、同位素古高度重建與密集陣列背景雜訊成像。" }
+  ],
+
+  zones: [
+    {
+      id: "central-range",
+      name: "中央山脈東翼 & 西傾斷層",
+      en: "Central Range & West-Dipping CRF",
+      position: "陸上西側",
+      color: "#8C6D53",
+      summary: "歐亞大陸板塊變質岩基盤（板岩、片岩、大理岩），為卑南山礫岩主要物源；地下深部存在高角度西傾中央山脈斷層，為 2006 臺東與 2022 池上地震主控孕震帶。"
+    },
+    {
+      id: "pinanshan",
+      name: "卑南山礫岩（小黃山）",
+      en: "Pinanshan Conglomerate",
+      position: "縱谷南段西側",
+      color: "#B85D3B",
+      summary: "中晚更新世（含 ~0.3 Ma 層位）巨厚同碰撞河流—沖積扇磨礫層，受強烈東西向壓縮形成褶皺與陡崖，忠實記錄中央山脈快速剝露與縫合帶變形。"
+    },
+    {
+      id: "lvf-south",
+      name: "鹿野斷層 & 利吉／卑南斷層",
+      en: "Luyeh & Lichi/Peinan Strands",
+      position: "縫合帶核心",
+      color: "#C97B2E",
+      summary: "縱谷斷層最南端分岔為西支鹿野斷層（逆衝為主，南端轉為東西向單斜）與東支卑南／利吉斷層（左移兼逆衝），至臺東平原南緣呈現明顯構造跳躍。"
+    },
+    {
+      id: "lichi-coastal",
+      name: "利吉混同層 & 海岸山脈海階",
+      en: "Lichi Mélange & Marine Terraces",
+      position: "縱谷東側至海岸",
+      color: "#2E6F65",
+      summary: "強烈剪裂鱗片狀泥岩包夾外來蛇綠岩塊，代表已抬升出露的閉合弧前盆地碰撞混同岩；富岡—都蘭全新世海階記錄 >10 mm/yr 極速隆升。"
+    },
+    {
+      id: "slt",
+      name: "南縱谷海槽（SLT）",
+      en: "Southern Longitudinal Trough",
+      position: "臺東外海西側",
+      color: "#295985",
+      summary: "花東縱谷之海底南延，位於恆春海脊（增積岩體）與花東海脊之間，承載卑南溪與縱谷南端輸出之大量陸源沉積物。"
+    },
+    {
+      id: "huatung-ridge",
+      name: "花東海脊（Huatung Ridge）",
+      en: "Huatung Ridge",
+      position: "臺東外海中央",
+      color: "#1F6E7A",
+      summary: "雙向逆衝（pop-up）海底隆起，由北呂宋海槽弧前盆地沉積物受擠壓剪裂形成，被視為「海底正在形成中的利吉混同層與初期海岸山脈」。"
+    },
+    {
+      id: "taitung-trough-canyon",
+      name: "臺東海槽 & 臺東峽谷",
+      en: "Taitung Trough & Taitung Canyon",
+      position: "外海東側至火山弧缺口",
+      color: "#3F7856",
+      summary: "臺東海槽為殘餘弧前盆地；臺東峽谷發源於臺東外海，先南行再急轉東切綠島—蘭嶼間缺口直入花東海盆，保存近 3,000 年古地震濁流紀錄。"
+    },
+    {
+      id: "luzon-huatung",
+      name: "呂宋火山弧（綠島－蘭嶼）& 花東海盆",
+      en: "Luzon Arc & Huatung Basin",
+      position: "菲律賓海板塊前緣",
+      color: "#43537D",
+      summary: "菲律賓海板塊以約 80–82 mm/yr 向西北聚合；綠島與蘭嶼代表尚未完全併貼的呂宋島弧，東側花東海盆為臺東峽谷濁流最終匯集地。"
+    }
+  ],
+
+  researchGaps: [
+    {
+      id: "gap-1",
+      title: "海陸斷層的「銜接 vs. 跳躍」空白帶",
+      desc: "陸上縱谷斷層南端在卑南山與臺東平原逆衝量驟減（Shyu et al., 2008），但外海南縱谷海槽與花東海脊仍吸收龐大縮短量；臺東平原至近岸淺海缺乏高解析海陸聯測震測，是關鍵研究缺口。",
+      relatedIds: ["shyu-2008", "fuh-1998", "malavieille-2002", "lin-2004"]
+    },
+    {
+      id: "gap-2",
+      title: "東傾縱谷斷層 vs. 西傾中央山脈斷層的應變分配",
+      desc: "2006 臺東地震與 2022 池上地震證實深部西傾斷層具主控孕震潛力。卑南山礫岩夾於雙傾斷層系統之間，其長期褶皺與抬升史如何紀錄兩套系統的消長，仍待整合探討。",
+      relatedIds: ["wu-2006", "lee-2023", "srl-2024", "ant-2025"]
+    },
+    {
+      id: "gap-3",
+      title: "「空間換時間」模型的基盤非均質性檢驗",
+      desc: "傳統模型視「花東海脊 → 利吉混同層」為連續時間演化（Huang et al., 2018），但 TAIGER 計畫揭示歐亞超伸展陸緣寬度與呂宋島弧體積南北差異顯著，局部構造可能存在本質差異。",
+      relatedIds: ["huang-2006", "huang-2018", "mcintosh-2013", "malavieille-2021"]
+    },
+    {
+      id: "gap-4",
+      title: "卑南溪—臺東峽谷「源至匯」跨尺度耦合",
+      desc: "卑南山礫岩記錄百萬年尺度的中央山脈快速剝蝕，臺東峽谷濁流岩心則記錄千年尺度的古地震與颱風輸沙；結合陸上物源定年與外海震測／岩心可串聯完整造山侵蝕史。",
+      relatedIds: ["suppe-2023", "lehu-2015", "lehu-2016", "schnurle-1998"]
+    }
+  ],
+
+  papers: [
+    {
+      id: "page-1981",
+      year: 1981,
+      authors: "Page, B. M., & Suppe, J.",
+      shortAuthor: "Page & Suppe",
+      title: "The Pliocene Lichi Mélange of Taiwan: Its plate tectonic and olistostromal origin",
+      journal: "American Journal of Science, 281(3), 193–227",
+      doi: "10.2475/ajs.281.3.193",
+      thread: "lichi-forearc",
+      era: "1980s",
+      zones: ["lichi-coastal"],
+      method: "野外地層與構造地質調查",
+      keyFindings: "首度系統論證上新世利吉混同層源於早期板塊相互作用下的海底陡坡崩移與傾瀉堆積（olistostrome），奠定後續 40 年混同層成因論戰基石。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: [],
+      relationLabels: {}
+    },
+    {
+      id: "barrier-1982",
+      year: 1982,
+      authors: "Barrier, E., Angelier, J., Chu, H. T., & Teng, L. S.",
+      shortAuthor: "Barrier et al.",
+      title: "Tectonic analysis of compressional structure in an active collision zone: the deformation of the Pinanshan conglomerates, eastern Taiwan",
+      journal: "Proceedings of the Geological Society of China, 25, 123–138",
+      doi: "",
+      thread: "onshore-pinanshan",
+      era: "1980s",
+      zones: ["pinanshan", "lvf-south"],
+      method: "斷層擦痕古應力反演與褶皺分析",
+      keyFindings: "經典卑南山礫岩構造研究：定量解析中晚更新世礫岩中之壓縮斷層與剪裂帶，證實縫合帶承受強烈西北—東南向擠壓與快速隆升。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: [],
+      relationLabels: {}
+    },
+    {
+      id: "yang-1990",
+      year: 1990,
+      authors: "楊榮堃",
+      shortAuthor: "楊榮堃",
+      title: "臺灣臺東縱谷南段重力與地質之研究",
+      journal: "國立中央大學地球物理研究所博士論文",
+      doi: "",
+      thread: "local-maps-theses",
+      era: "1980s",
+      zones: ["pinanshan", "lvf-south", "lichi-coastal"],
+      method: "重力異常量測與地下構造模擬",
+      keyFindings: "利用重力場解析臺東縱谷南段基盤深淺起伏、卑南山礫岩厚度分布及板塊縫合帶之地下密度不連續面。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["barrier-1982"],
+      relationLabels: { "barrier-1982": "地球物理延伸" }
+    },
+    {
+      id: "huang-1992",
+      year: 1992,
+      authors: "Huang, C.-Y., Yuan, P. B., & Tsao, S.-J.",
+      shortAuthor: "Huang et al.",
+      title: "Temporal and spatial variations of early arc-continent collision near Taitung, Eastern Taiwan",
+      journal: "Acta Geologica Taiwanica, 30, 55–69",
+      doi: "",
+      thread: "lichi-forearc",
+      era: "1990s-2002",
+      zones: ["lichi-coastal", "huatung-ridge", "luzon-huatung"],
+      method: "生物地層定年與盆地構造分析",
+      keyFindings: "將臺東地區初期弧陸碰撞劃分時空階段，開啟結合陸上地層與外海構造的「空間換時間」碰撞演化框架。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["page-1981"],
+      relationLabels: { "page-1981": "時空演化擴展" }
+    },
+    {
+      id: "lundberg-1997",
+      year: 1997,
+      authors: "Lundberg, N., Reed, D. L., Liu, C.-S., & Lieske, J. Jr.",
+      shortAuthor: "Lundberg et al.",
+      title: "Forearc-basin closure and arc accretion: Miocene-Pliocene seismic stratigraphy and tectonic evolution of coastal range and offshore Taiwan",
+      journal: "Tectonophysics, 274(1–3), 5–30",
+      doi: "10.1016/S0040-1951(96)00262-6",
+      thread: "offshore-seismic",
+      era: "1990s-2002",
+      zones: ["slt", "huatung-ridge", "taitung-trough-canyon", "luzon-huatung"],
+      method: "海洋多頻道反射震測（MCS）與震測層序",
+      keyFindings: "奠定臺東外海震測層序基礎，揭示北呂宋海槽弧前盆地如何逐步閉合、褶皺隆起並增積至海岸山脈。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["huang-1992"],
+      relationLabels: { "huang-1992": "海洋震測實證" }
+    },
+    {
+      id: "yu-1997",
+      year: 1997,
+      authors: "Yu, S.-B., Chen, H.-Y., & Kuo, L.-C.",
+      shortAuthor: "Yu et al.",
+      title: "Velocity field of GPS stations in the Taiwan area",
+      journal: "Tectonophysics, 274(1–3), 41–59",
+      doi: "10.1016/S0040-1951(96)00297-1",
+      thread: "active-faults-geodesy",
+      era: "1990s-2002",
+      zones: ["lvf-south", "lichi-coastal", "luzon-huatung"],
+      method: "全臺暨離島（綠島、蘭嶼）GPS 速度場觀測",
+      keyFindings: "首度精確量化菲律賓海板塊（蘭嶼、綠島）相對歐亞板塊約 82 mm/yr 西北向聚合速率，並界定縱谷與臺東外海的現今應變分配基準。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["barrier-1982"],
+      relationLabels: { "barrier-1982": "現代大地測量驗證" }
+    },
+    {
+      id: "fuh-1998",
+      year: 1998,
+      authors: "Fuh, S.-C., & Liu, C.-S.",
+      shortAuthor: "Fuh & Liu",
+      title: "Evolution of the southern longitudinal trough in the incipient Taiwan arc-continent collision zone and its tectonic implication",
+      journal: "Journal of the Geological Society of China, 41(4), 497–516",
+      doi: "",
+      thread: "offshore-seismic",
+      era: "1990s-2002",
+      zones: ["slt", "huatung-ridge"],
+      method: "海洋反射震測與海底地形分析",
+      keyFindings: "專文剖析「南縱谷海槽（SLT）」在初期弧陸碰撞帶的構造發育與沉積充填，確認其為陸上花東縱谷的海底南延構造。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["lundberg-1997"],
+      relationLabels: { "lundberg-1997": "聚焦南縱谷海槽" }
+    },
+    {
+      id: "schnurle-1998",
+      year: 1998,
+      authors: "Schnürle, P., Liu, C.-S., Lallemand, S. E., & Reed, D.",
+      shortAuthor: "Schnürle et al.",
+      title: "Structural controls of the Taitung Canyon in the Huatung Basin east of Taiwan",
+      journal: "Terrestrial, Atmospheric and Oceanic Sciences (TAO), 9(3), 453–472",
+      doi: "10.3319/TAO.1998.9.3.453(TAICRUST)",
+      thread: "canyon-terraces",
+      era: "1990s-2002",
+      zones: ["taitung-trough-canyon", "luzon-huatung"],
+      method: "TAICRUST 海洋多頻道震測與水深測繪",
+      keyFindings: "詳述臺東峽谷從臺東外海南行後急轉向東切穿綠島—蘭嶼間火山弧、進入花東海盆的構造控制機制。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["lundberg-1997"],
+      relationLabels: { "lundberg-1997": "峽谷構造延伸" }
+    },
+    {
+      id: "chang-2000",
+      year: 2000,
+      authors: "Chang, C.-P., Angelier, J., & Huang, C.-Y.",
+      shortAuthor: "Chang et al.",
+      title: "Origin and evolution of a mélange: The active plate boundary and suture zone of the Longitudinal Valley, Taiwan",
+      journal: "Tectonophysics, 325(1–2), 43–62",
+      doi: "10.1016/S0040-1951(00)00130-X",
+      thread: "lichi-forearc",
+      era: "1990s-2002",
+      zones: ["lichi-coastal", "lvf-south"],
+      method: "細部構造剪裂分析、鱗片狀片理量測",
+      keyFindings: "修正單純傾瀉成因論，證明利吉混同層在縱谷縫合帶內歷經劇烈構造剪裂與弧前變形，屬兼具沉積與構造改造的複合混同層。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["page-1981", "huang-1992"],
+      relationLabels: { "page-1981": "構造剪裂修正", "huang-1992": "深化構造證據" }
+    },
+    {
+      id: "chang-2001",
+      year: 2001,
+      authors: "Chang, C.-P., Angelier, J., Huang, C.-Y., & Liu, C.-S.",
+      shortAuthor: "Chang et al.",
+      title: "Structural evolution and significance of a mélange in a collision belt: the Lichi Mélange and the Taiwan arc–continent collision",
+      journal: "Geological Magazine, 138(6), 633–651",
+      doi: "",
+      thread: "lichi-forearc",
+      era: "1990s-2002",
+      zones: ["lichi-coastal", "huatung-ridge"],
+      method: "陸上構造與海洋震測對比分析",
+      keyFindings: "將陸上利吉混同層內部剪裂組構與臺東外海花東海脊震測剖面直接對比，確立其於弧陸碰撞造山帶中之縫合指標意義。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["chang-2000", "lundberg-1997"],
+      relationLabels: { "chang-2000": "納入海域對比", "lundberg-1997": "連結花東海脊" }
+    },
+    {
+      id: "malavieille-2002",
+      year: 2002,
+      authors: "Malavieille, J., Lallemand, S. E., Dominguez, S., Deschamps, A., Lu, C.-Y., Liu, C.-S., Schnürle, P., & ACT Crew",
+      shortAuthor: "Malavieille et al.",
+      title: "Arc-continent collision in Taiwan: New marine observations and tectonic evolution",
+      journal: "Geological Society of America Special Paper 358, 189–213",
+      doi: "",
+      thread: "offshore-seismic",
+      era: "1990s-2002",
+      zones: ["slt", "huatung-ridge", "taitung-trough-canyon", "luzon-huatung", "lichi-coastal"],
+      method: "ACT 航次多音束水深、震測反射與重磁力綜合調查",
+      keyFindings: "里程碑文獻：完整建構臺東外海由南至北的構造演變，揭示花東海脊東向背衝、22°30'N 以北弧前基盤消失與縱谷西向逆衝轉換機制。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["lundberg-1997", "fuh-1998"],
+      relationLabels: { "lundberg-1997": "ACT 航次全面升級", "fuh-1998": "整合花東海脊模型" }
+    },
+    {
+      id: "chien-2003",
+      year: 2003,
+      authors: "簡至暐",
+      shortAuthor: "簡至暐",
+      title: "台灣東部海岸山脈利吉混同岩體成因之研究：微體古生物學證據",
+      journal: "國立臺灣大學地質科學研究所碩士論文",
+      doi: "",
+      thread: "local-maps-theses",
+      era: "2003-2018",
+      zones: ["lichi-coastal"],
+      method: "浮游與底棲有孔蟲微體古生物定年與古水深重建",
+      keyFindings: "透過有孔蟲化石群聚約束利吉混同層泥岩基質與岩塊之沉積年代及原始弧前深水環境，為 Huang et al. (2008) 提供關鍵實證。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["chang-2000"],
+      relationLabels: { "chang-2000": "補齊微體化石證據" }
+    },
+    {
+      id: "hsieh-2004",
+      year: 2004,
+      authors: "Hsieh, M.-L., Liew, P.-M., & Hsu, M.-Y.",
+      shortAuthor: "Hsieh et al.",
+      title: "Holocene tectonic uplift on the Hua-tung coast, eastern Taiwan",
+      journal: "Quaternary International, 115–116, 47–70",
+      doi: "10.1016/S1040-6182(03)00096-X",
+      thread: "canyon-terraces",
+      era: "2003-2018",
+      zones: ["lichi-coastal"],
+      method: "全新世海階測量與放射性碳定年（140 km 海岸）",
+      keyFindings: "量化花東海岸全新世抬升率由北向南劇增，至最南段臺東富岡、都蘭一帶達 >10 mm/yr，反映板塊碰撞前緣極速垂直變動。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["yu-1997"],
+      relationLabels: { "yu-1997": "長期垂直隆升對照" }
+    },
+    {
+      id: "yamaguchi-2004",
+      year: 2004,
+      authors: "Yamaguchi, M., & Ota, Y.",
+      shortAuthor: "Yamaguchi & Ota",
+      title: "Tectonic interpretations of Holocene marine terraces, east coast of Coastal Range, Taiwan",
+      journal: "Quaternary International, 115–116, 71–81",
+      doi: "10.1016/S1040-6182(03)00097-1",
+      thread: "canyon-terraces",
+      era: "2003-2018",
+      zones: ["lichi-coastal", "slt"],
+      method: "多階海階地形剖析與同震抬升模型",
+      keyFindings: "解析海岸山脈東側至臺東段 5–15 m/ka 階梯狀抬升速率，指出每一階海階多對應陸上或外海活動斷層之重大古地震同震隆起。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["hsieh-2004"],
+      relationLabels: { "hsieh-2004": "同震抬升機制互補" }
+    },
+    {
+      id: "lin-2004",
+      year: 2004,
+      authors: "林啟文、石瑞銓、林燕慧",
+      shortAuthor: "林啟文等",
+      title: "臺東縱谷南段的活動斷層特性研究",
+      journal: "經濟部中央地質調查所特刊第15號，161–174",
+      doi: "",
+      thread: "local-maps-theses",
+      era: "2003-2018",
+      zones: ["pinanshan", "lvf-south", "lichi-coastal"],
+      method: "活動斷層調查、淺層震測與地形對比",
+      keyFindings: "系統整理臺東縱谷南段鹿野斷層與利吉斷層之位置、斷層面特徵、上盤利吉層逆衝於下盤卑南山礫岩之接觸關係。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["barrier-1982"],
+      relationLabels: { "barrier-1982": "官方活動斷層精查" }
+    },
+    {
+      id: "mcintosh-2005",
+      year: 2005,
+      authors: "McIntosh, K., Nakamura, Y., Wang, T.-K., Shih, R.-C., Chen, A., & Liu, C.-S.",
+      shortAuthor: "McIntosh et al.",
+      title: "Crustal-scale seismic profiles across Taiwan and the western Philippine Sea plate",
+      journal: "Tectonophysics, 401(1–2), 23–54",
+      doi: "10.1016/j.tecto.2005.02.013",
+      thread: "offshore-seismic",
+      era: "2003-2018",
+      zones: ["slt", "huatung-ridge", "luzon-huatung"],
+      method: "TAICRUST 廣角折射／反射海陸聯測震測剖面",
+      keyFindings: "首度建構橫跨臺灣與西菲律賓海板塊之地殼尺度速度剖面，描繪呂宋火山弧與花東海盆之深部地殼厚度變化。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["malavieille-2002"],
+      relationLabels: { "malavieille-2002": "拓展至地殼深部" }
+    },
+    {
+      id: "huang-2006",
+      year: 2006,
+      authors: "Huang, C.-Y., Yuan, P. B., & Tsao, S.-J.",
+      shortAuthor: "Huang et al.",
+      title: "Temporal and spatial records of active arc-continent collision in Taiwan: A synthesis",
+      journal: "GSA Bulletin, 118(3–4), 274–288",
+      doi: "10.1130/B25527.1",
+      thread: "lichi-forearc",
+      era: "2003-2018",
+      zones: ["pinanshan", "lichi-coastal", "huatung-ridge", "luzon-huatung"],
+      method: "全臺陸海地層、火山定年與構造綜合回顧",
+      keyFindings: "必讀綜論：建立臺灣弧陸碰撞自北向南遷移的完整時間表（~5 Ma 初碰撞至更新世成熟期），串聯增積楔、弧前盆地閉合與火山弧消退。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["huang-1992", "malavieille-2002"],
+      relationLabels: { "huang-1992": "全區綜合定型", "malavieille-2002": "海陸時空整合" }
+    },
+    {
+      id: "ramsey-2006",
+      year: 2006,
+      authors: "Ramsey, L. A., Hovius, N., Lague, D., & Liu, C.-S.",
+      shortAuthor: "Ramsey et al.",
+      title: "Topographic characteristics of the submarine Taiwan orogen",
+      journal: "Journal of Geophysical Research: Earth Surface, 111, F02009",
+      doi: "10.1029/2005JF000314",
+      thread: "canyon-terraces",
+      era: "2003-2018",
+      zones: ["slt", "huatung-ridge", "taitung-trough-canyon", "luzon-huatung"],
+      method: "高解析水深數位高程模型（DEM）定量地形分析",
+      keyFindings: "定量對比陸上與海底臺灣造山帶坡度及侵蝕特徵，解析臺東峽谷切穿呂宋島弧之高差、縱剖面與輸沙效率。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["schnurle-1998"],
+      relationLabels: { "schnurle-1998": "定量海底地貌" }
+    },
+    {
+      id: "wu-2006",
+      year: 2006,
+      authors: "Wu, Y.-M., Chen, Y.-G., Chang, C.-H., Chung, L.-H., Teng, T.-L., Wu, F.-T., & Wu, C.-F.",
+      shortAuthor: "Wu et al.",
+      title: "Seismogenic structure in a tectonic suture zone: With new constraints from 2006 Mw 6.1 Taitung earthquake",
+      journal: "Geophysical Research Letters, 33, L22305",
+      doi: "10.1029/2006GL027572",
+      thread: "active-faults-geodesy",
+      era: "2003-2018",
+      zones: ["central-range", "pinanshan", "lvf-south"],
+      method: "地震精準重定位與震源機制解反演",
+      keyFindings: "典範轉折：2006 臺東地震餘震分布清楚勾勒出縱谷南段西側地底下高角度「西傾中央山脈斷層」，打破僅重視東傾縱谷斷層的單一視角。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["yu-1997", "lin-2004"],
+      relationLabels: { "yu-1997": "揭示深部孕震面", "lin-2004": "補充西傾盲斷層" }
+    },
+    {
+      id: "chi-2007",
+      year: 2007,
+      authors: "紀權窅",
+      shortAuthor: "紀權窅",
+      title: "南段花東縱谷之新期構造研究─利吉斷層與鹿野斷層的活動特性",
+      journal: "國立臺灣大學地質科學研究所碩士論文",
+      doi: "",
+      thread: "local-maps-theses",
+      era: "2003-2018",
+      zones: ["pinanshan", "lvf-south", "lichi-coastal"],
+      method: "瑞源至臺東市精細地質製圖、河階定年與斷層調查",
+      keyFindings: "細分卑南山礫岩與初鹿礫石層位，精算鹿野斷層與利吉斷層之第四紀垂直變動速率與分支構造幾何。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["lin-2004"],
+      relationLabels: { "lin-2004": "精細階地與製圖" }
+    },
+    {
+      id: "lin-map-2008",
+      year: 2008,
+      authors: "林偉雄、林啟文、劉彥求、陳柏村",
+      shortAuthor: "林偉雄等 (地調所)",
+      title: "五萬分之一臺灣地質圖及說明書：臺東、知本（第59、64號合併圖幅）",
+      journal: "經濟部中央地質調查所（現經濟部地質調查及礦業管理中心）",
+      doi: "",
+      thread: "local-maps-theses",
+      era: "2003-2018",
+      zones: ["central-range", "pinanshan", "lvf-south", "lichi-coastal"],
+      method: "1:50,000 官方野外地質填圖與構造剖面編繪",
+      keyFindings: "研究卑南山、利吉層、利吉斷層、鹿野斷層與臺東平原必備的基準官方地質圖資與地層說明書。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["lin-2004", "chi-2007"],
+      relationLabels: { "lin-2004": "官方圖幅定版", "chi-2007": "整合縱谷南段填圖" }
+    },
+    {
+      id: "huang-2008",
+      year: 2008,
+      authors: "Huang, C.-Y., Chien, C.-W., Yao, B., & Chang, C.-P.",
+      shortAuthor: "Huang et al.",
+      title: "The Lichi Mélange: A collision mélange formation along early arcward backthrusts during forearc basin closure, Taiwan arc-continent collision",
+      journal: "GSA Special Paper 436, 127–154",
+      doi: "10.1130/2008.2436(06)",
+      thread: "lichi-forearc",
+      era: "2003-2018",
+      zones: ["lichi-coastal", "huatung-ridge", "taitung-trough-canyon"],
+      method: "微體化石、構造地質與外海震測統合分析",
+      keyFindings: "提出「碰撞混同層（collision mélange）」模型：北呂宋海槽弧前盆地閉合時，沉積物沿朝弧背衝斷層受強烈剪裂形成花東海脊，最終出露為利吉層。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["chang-2001", "chien-2003", "huang-2006"],
+      relationLabels: { "chang-2001": "深化背衝成因", "chien-2003": "納微體化石定年", "huang-2006": "利吉層專論" }
+    },
+    {
+      id: "shyu-2008",
+      year: 2008,
+      authors: "Shyu, J. B. H., Sieh, K., Chen, Y.-G., Chuang, R. Y., Wang, Y., & Chung, L.-H.",
+      shortAuthor: "Shyu et al.",
+      title: "Geomorphology of the southernmost Longitudinal Valley fault: Implications for evolution of the active suture of eastern Taiwan",
+      journal: "Tectonics, 27, TC1019",
+      doi: "10.1029/2006TC002060",
+      thread: "active-faults-geodesy",
+      era: "2003-2018",
+      zones: ["pinanshan", "lvf-south", "lichi-coastal"],
+      method: "高解析構造地貌分析、河階變形與航照判釋",
+      keyFindings: "核心必讀：揭示縱谷斷層最南端分裂為鹿野分支（逆衝、南端轉東西向單斜）與卑南分支（左移兼逆衝），並急劇終止，指出縫合帶透過「構造跳躍」而非平滑連續演化。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["barrier-1982", "lin-2004", "wu-2006"],
+      relationLabels: { "barrier-1982": "高解析構造地貌", "lin-2004": "細分鹿野/卑南分支", "wu-2006": "縫合帶跳躍演化" }
+    },
+    {
+      id: "ching-2011",
+      year: 2011,
+      authors: "Ching, K.-E., Hsieh, M.-L., Johnson, K. M., Chen, K.-H., Rau, R.-J., & Yang, M.",
+      shortAuthor: "Ching et al.",
+      title: "Modern vertical deformation rates and mountain building in Taiwan from precise leveling and continuous GPS observations, 2000–2008",
+      journal: "Journal of Geophysical Research: Solid Earth, 116, B08406",
+      doi: "10.1029/2011JB008242",
+      thread: "active-faults-geodesy",
+      era: "2003-2018",
+      zones: ["central-range", "pinanshan", "lvf-south", "lichi-coastal"],
+      method: "2000–2008 精密水準測量與連續 GPS 聯合反演",
+      keyFindings: "量化花東縱谷南段與臺東地區現代震間垂直變動率與斷層滑移速率，與海階長期隆升速率形成跨時間尺度對比。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["yu-1997", "hsieh-2004"],
+      relationLabels: { "yu-1997": "加入高精水準垂直場", "hsieh-2004": "短長尺度隆升對比" }
+    },
+    {
+      id: "mcintosh-2013",
+      year: 2013,
+      authors: "McIntosh, K., Van Avendonk, H., Lavier, L. W., Lester, R., Eakin, D., Wu, F., Liu, C.-S., & Lee, C.-S.",
+      shortAuthor: "McIntosh et al.",
+      title: "Inversion of a hyper-extended rifted margin in the southern Central Range of Taiwan",
+      journal: "Geology, 41(8), 871–874",
+      doi: "10.1130/G34402.1",
+      thread: "offshore-seismic",
+      era: "2003-2018",
+      zones: ["central-range", "slt", "huatung-ridge"],
+      method: "TAIGER 海陸震測反射與廣角海底地震儀（OBS）折射",
+      keyFindings: "TAIGER 核心突破：證實歐亞超伸展大陸張裂邊緣正於臺灣南部中央山脈至臺東外海處發生隱沒與構造反轉，改寫早期單純均質陸緣假設。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["mcintosh-2005"],
+      relationLabels: { "mcintosh-2005": "TAIGER 廣角深部新解" }
+    },
+    {
+      id: "vanavendonk-2014",
+      year: 2014,
+      authors: "Van Avendonk, H. J. A., Kuo-Chen, H., McIntosh, K. D., et al.",
+      shortAuthor: "Van Avendonk et al.",
+      title: "Deep crustal structure of an arc-continent collision: Constraints from seismic travel times in central Taiwan and the Philippine Sea",
+      journal: "Journal of Geophysical Research: Solid Earth, 119",
+      doi: "10.1002/2014JB011327",
+      thread: "offshore-seismic",
+      era: "2003-2018",
+      zones: ["central-range", "luzon-huatung"],
+      method: "TAIGER 主動震源走時層析成像",
+      keyFindings: "約束臺灣碰撞造山帶至菲律賓海板塊的深部地殼速度結構與莫氏面（Moho）幾何形態。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["mcintosh-2013"],
+      relationLabels: { "mcintosh-2013": "深部莫氏面約束" }
+    },
+    {
+      id: "eakin-2015",
+      year: 2015,
+      authors: "Eakin, D. H., McIntosh, K. D., Van Avendonk, H. J. A., & Lavier, L.",
+      shortAuthor: "Eakin et al.",
+      title: "New geophysical constraints on a failed subduction initiation: The structure and potential evolution of the Gagua Ridge and Huatung Basin",
+      journal: "Geochemistry, Geophysics, Geosystems, 16",
+      doi: "10.1002/2014GC005548",
+      thread: "offshore-seismic",
+      era: "2003-2018",
+      zones: ["luzon-huatung"],
+      method: "多頻道震測反射與折射地殼分析",
+      keyFindings: "解析臺東外海最東側花東海盆與加瓜海脊之海洋地殼基盤構造，補全碰撞帶東界板塊背景。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["mcintosh-2013"],
+      relationLabels: { "mcintosh-2013": "補齊花東海盆東界" }
+    },
+    {
+      id: "lehu-2015",
+      year: 2015,
+      authors: "Lehu, R., Lallemand, S., Hsu, S.-K., Babonneau, N., Ratzov, G., Lin, A. T., & Dezileau, L.",
+      shortAuthor: "Lehu et al.",
+      title: "Deep-sea sedimentation offshore eastern Taiwan: Facies and processes characterization",
+      journal: "Marine Geology, 369, 1–18",
+      doi: "10.1016/j.margeo.2015.05.013",
+      thread: "canyon-terraces",
+      era: "2003-2018",
+      zones: ["taitung-trough-canyon", "luzon-huatung"],
+      method: "海底岩心沉積相分析、高解析震測與堤道系統判釋",
+      keyFindings: "詳盡分類臺東峽谷及東部外海深海濁流、崩積與半遠洋沉積相，建立地震觸發與颱風超密流之判別準則。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["schnurle-1998", "ramsey-2006"],
+      relationLabels: { "schnurle-1998": "深化峽谷沉積過程", "ramsey-2006": "補齊岩心沉積相" }
+    },
+    {
+      id: "lehu-2016",
+      year: 2016,
+      authors: "Lehu, R., Lallemand, S., Ratzov, G., Babonneau, N., Hsu, S.-K., Lin, A. T., & Dezileau, L.",
+      shortAuthor: "Lehu et al.",
+      title: "A ~3000 years-old sequence of extreme events revealed by marine and shore deposits east of Taiwan",
+      journal: "Tectonophysics, 692, 309–324",
+      doi: "10.1016/j.tecto.2015.11.001",
+      thread: "canyon-terraces",
+      era: "2003-2018",
+      zones: ["lichi-coastal", "taitung-trough-canyon", "luzon-huatung"],
+      method: "深海濁流岩心定年與沿岸海階／古海嘯對比",
+      keyFindings: "整合臺東外海濁流層序與沿岸沉積，重建近 3,000 年來臺灣東部大型古地震與極端水文事件復發歷史。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["lehu-2015", "yamaguchi-2004"],
+      relationLabels: { "lehu-2015": "重建 3,000 年古地震", "yamaguchi-2004": "海陸極端事件對照" }
+    },
+    {
+      id: "huang-2018",
+      year: 2018,
+      authors: "Huang, C.-Y., Chen, W.-H., Wang, M.-H., Lin, C.-T., Yang, S., Li, X., Yu, M., Zhao, X., Yang, K.-M., Liu, C.-S., Hsieh, Y.-H., & Harris, R.",
+      shortAuthor: "Huang et al.",
+      title: "Juxtaposed sequence stratigraphy, temporal-spatial variations of sedimentation and development of modern-forming forearc Lichi Mélange in North Luzon Trough forearc basin onshore and offshore eastern Taiwan: An overview",
+      journal: "Earth-Science Reviews, 182, 102–140",
+      doi: "10.1016/j.earscirev.2018.01.015",
+      thread: "lichi-forearc",
+      era: "2003-2018",
+      zones: ["lichi-coastal", "slt", "huatung-ridge", "taitung-trough-canyon", "luzon-huatung"],
+      method: "全區海陸層序地層與弧前盆地演化大型綜論",
+      keyFindings: "當代最權威綜論：全面整合陸上利吉混同層與臺東外海南縱谷海槽、花東海脊、北呂宋海槽的層序對比與現代形成機制。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["huang-2008", "malavieille-2002"],
+      relationLabels: { "huang-2008": "十年成果大統整", "malavieille-2002": "海陸層序全面對接" }
+    },
+    {
+      id: "malavieille-2021",
+      year: 2021,
+      authors: "Malavieille, J., Dominguez, S., Lu, C.-Y., Chen, C.-T., & Konstantinovskaya, E.",
+      shortAuthor: "Malavieille et al.",
+      title: "Deformation partitioning in mountain belts: insights from analogue modelling experiments and the Taiwan collisional orogen",
+      journal: "Geological Magazine, 158(1), 84–103",
+      doi: "10.1017/S0016756819000645",
+      thread: "offshore-seismic",
+      era: "2019-present",
+      zones: ["lvf-south", "huatung-ridge", "central-range"],
+      method: "物理沙盒類比實驗與臺灣造山帶對比",
+      keyFindings: "透過沙盒實驗闡明斜向弧陸碰撞下逆衝與左移走滑的空間應變分配，解釋花東海脊雙向逆衝與縱谷斷層分段演化。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["malavieille-2002", "mcintosh-2013"],
+      relationLabels: { "malavieille-2002": "類比實驗機理驗證", "mcintosh-2013": "結合深部邊界條件" }
+    },
+    {
+      id: "suppe-2023",
+      year: 2023,
+      authors: "Suppe, J., et al.",
+      shortAuthor: "Suppe et al.",
+      title: "Rapid topographic growth of the Taiwan orogen since ~1.3–1.5 Ma",
+      journal: "Science Advances",
+      doi: "10.1126/sciadv.adf8117",
+      thread: "onshore-pinanshan",
+      era: "2019-present",
+      zones: ["pinanshan", "central-range"],
+      method: "陸相／海相有機質氫同位素古高度計（含 ~0.3 Ma 卑南山礫岩）",
+      keyFindings: "直接採樣分析約 0.3 Ma 之卑南山礫岩等沉積序列，定量證明臺灣造山帶自約 1.3–1.5 Ma 起經歷劇烈且快速的古高度成長。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["barrier-1982", "huang-2006"],
+      relationLabels: { "barrier-1982": "卑南山礫岩古高度新解", "huang-2006": "定量更新世造山抬升" }
+    },
+    {
+      id: "lee-2023",
+      year: 2023,
+      authors: "Lee, S.-J., Liu, T.-Y., & Lin, T.-C.",
+      shortAuthor: "Lee et al.",
+      title: "The role of the west-dipping collision boundary fault in the Taiwan 2022 Chihshang earthquake sequence",
+      journal: "Scientific Reports, 13(1), 3552",
+      doi: "10.1038/s41598-023-30361-0",
+      thread: "active-faults-geodesy",
+      era: "2019-present",
+      zones: ["central-range", "lvf-south"],
+      method: "2022 池上－關山地震序列震源破裂反演與大地測量",
+      keyFindings: "證實 2022 年 Mw 6.4 關山前震與 Mw 6.8 池上主震係由深部西傾碰撞邊界斷層主導破裂，進而動態觸發淺部東傾縱谷斷層滑移。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["wu-2006", "shyu-2008"],
+      relationLabels: { "wu-2006": "驗證西傾主控孕震", "shyu-2008": "重估雙傾縫合帶災害" }
+    },
+    {
+      id: "srl-2024",
+      year: 2024,
+      authors: "SRL Precise Leveling Research Group",
+      shortAuthor: "SRL Leveling Study",
+      title: "Effects of the 2022 Mw 7.0 Chihshang Earthquake on the Shallow Creeping of the Central Longitudinal Valley Fault in Eastern Taiwan",
+      journal: "Seismological Research Letters, 96(3), 1521–1531",
+      doi: "10.1785/0220240133",
+      thread: "active-faults-geodesy",
+      era: "2019-present",
+      zones: ["lvf-south"],
+      method: "精密水準測量與震後餘滑監測",
+      keyFindings: "量化 2022 大地震對縱谷斷層淺層潛移（creep）與劇烈震後餘滑的影響，揭示雙傾構造中淺部斷層的被動響應行為。",
+      mustRead: false,
+      status: "unread",
+      notes: "",
+      buildsOn: ["ching-2011", "lee-2023"],
+      relationLabels: { "ching-2011": "延續水準時間序列", "lee-2023": "解析淺部餘滑響應" }
+    },
+    {
+      id: "ant-2025",
+      year: 2025,
+      authors: "Eastern Taiwan Dense Array ANT Group",
+      shortAuthor: "Dense Array ANT",
+      title: "Tectonically Driven Along-Strike Variations in Subsurface Shear-Wave Velocity in Eastern Taiwan Revealed by Ambient Noise Tomography",
+      journal: "Seismological Research Letters",
+      doi: "10.1785/0220250418",
+      thread: "onshore-pinanshan",
+      era: "2019-present",
+      zones: ["pinanshan", "lvf-south", "lichi-coastal"],
+      method: "高密度地震陣列背景雜訊層析成像（ANT）",
+      keyFindings: "高解析成像臺東縱谷南段淺部剪力波速構造，清晰呈現西側沖積層、中央卑南山礫岩與東側利吉層之間的強烈速度邊界。",
+      mustRead: true,
+      status: "unread",
+      notes: "",
+      buildsOn: ["shyu-2008", "lee-2023"],
+      relationLabels: { "shyu-2008": "淺部地下速度實像", "lee-2023": "補全縫合帶物性結構" }
+    }
+  ]
+};
+
+</script>
+  <script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "litthread_taitung_v1";
+  const INITIAL = window.LITTHREAD_INITIAL_DATA;
+
+  // ===== Application State =====
+  const state = {
+    papers: [],
+    view: "graph", // graph | transect | cards | matrix
+    search: "",
+    threadFilter: "all",
+    eraFilter: "all",
+    statusFilter: "all",
+    zoneFilter: "all",
+    onlyMustRead: false,
+    selectedId: null,
+    hoveredId: null,
+    sortField: "year",
+    sortDir: "asc"
+  };
+
+  // ===== Helpers =====
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.papers) && parsed.papers.length > 0) {
+          state.papers = parsed.papers;
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn("localStorage unavailable or corrupted, using defaults.", e);
+    }
+    state.papers = deepClone(INITIAL.papers);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ papers: state.papers }));
+    } catch (e) {
+      console.warn("Unable to save to localStorage", e);
+    }
+  }
+
+  function getThread(id) {
+    return INITIAL.threads.find(t => t.id === id) || INITIAL.threads[0];
+  }
+
+  function getZone(id) {
+    return INITIAL.zones.find(z => z.id === id);
+  }
+
+  function getPaper(id) {
+    return state.papers.find(p => p.id === id);
+  }
+
+  function inferEra(year) {
+    if (year <= 1990) return "1980s";
+    if (year <= 2002) return "1990s-2002";
+    if (year <= 2018) return "2003-2018";
+    return "2019-present";
+  }
+
+  function statusLabel(s) {
+    if (s === "reading") return "精讀中";
+    if (s === "done") return "已讀完";
+    return "待讀";
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function getFilteredPapers() {
+    const q = state.search.trim().toLowerCase();
+    return state.papers.filter(p => {
+      if (state.onlyMustRead && !p.mustRead) return false;
+      if (state.threadFilter !== "all" && p.thread !== state.threadFilter) return false;
+      if (state.eraFilter !== "all" && p.era !== state.eraFilter) return false;
+      if (state.statusFilter !== "all" && p.status !== state.statusFilter) return false;
+      if (state.zoneFilter !== "all" && !(p.zones || []).includes(state.zoneFilter)) return false;
+      if (q) {
+        const hay = [
+          p.year, p.authors, p.shortAuthor, p.title, p.journal,
+          p.doi, p.method, p.keyFindings, p.notes,
+          getThread(p.thread).name,
+          ...(p.zones || []).map(zid => (getZone(zid) ? getZone(zid).name + " " + getZone(zid).en : ""))
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  // ===== Lineage Helpers =====
+  function getLineageSet(targetId) {
+    const set = new Set([targetId]);
+    // Upstream
+    const upQueue = [targetId];
+    while (upQueue.length) {
+      const cur = getPaper(upQueue.shift());
+      if (!cur || !cur.buildsOn) continue;
+      cur.buildsOn.forEach(pid => {
+        if (!set.has(pid)) {
+          set.add(pid);
+          upQueue.push(pid);
+        }
+      });
+    }
+    // Downstream
+    const downQueue = [targetId];
+    while (downQueue.length) {
+      const cid = downQueue.shift();
+      state.papers.forEach(p => {
+        if ((p.buildsOn || []).includes(cid) && !set.has(p.id)) {
+          set.add(p.id);
+          downQueue.push(p.id);
+        }
+      });
+    }
+    return set;
+  }
+
+  // ===== Sidebar Rendering =====
+  function renderSidebar() {
+    document.getElementById("statTotal").textContent = state.papers.length;
+    document.getElementById("statMust").textContent = state.papers.filter(p => p.mustRead).length;
+    document.getElementById("statDone").textContent = state.papers.filter(p => p.status === "done").length;
+
+    // Threads
+    const threadEl = document.getElementById("threadFilters");
+    let html = `
+      <button class="filter-item ${state.threadFilter === "all" ? "active" : ""}" data-thread="all">
+        <span class="filter-left"><span class="dot" style="background:#535E69"></span><span class="filter-name">全部研究軸線</span></span>
+        <span class="filter-count">${state.papers.length}</span>
+      </button>
+    `;
+    INITIAL.threads.forEach(t => {
+      const cnt = state.papers.filter(p => p.thread === t.id).length;
+      html += `
+        <button class="filter-item ${state.threadFilter === t.id ? "active" : ""}" data-thread="${t.id}">
+          <span class="filter-left"><span class="dot" style="background:${t.color}"></span><span class="filter-name">${escapeHtml(t.name)}</span></span>
+          <span class="filter-count">${cnt}</span>
+        </button>
+      `;
+    });
+    threadEl.innerHTML = html;
+
+    // Eras
+    const eraEl = document.getElementById("eraFilters");
+    let eraHtml = `
+      <button class="filter-item ${state.eraFilter === "all" ? "active" : ""}" data-era="all">
+        <span class="filter-left"><span class="filter-name">全部時期（1981–2025）</span></span>
+        <span class="filter-count">${state.papers.length}</span>
+      </button>
+    `;
+    INITIAL.eras.forEach(e => {
+      const cnt = state.papers.filter(p => p.era === e.id).length;
+      eraHtml += `
+        <button class="filter-item ${state.eraFilter === e.id ? "active" : ""}" data-era="${e.id}">
+          <span class="filter-left"><span class="filter-name">${escapeHtml(e.label)}</span></span>
+          <span class="filter-count">${cnt}</span>
+        </button>
+      `;
+    });
+    eraEl.innerHTML = eraHtml;
+
+    // Status pills
+    document.querySelectorAll("#statusFilters .status-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.status === state.statusFilter);
+    });
+    document.getElementById("onlyMustRead").checked = state.onlyMustRead;
+  }
+
+  function renderActiveChips(filtered) {
+    document.getElementById("visibleCountLabel").textContent = `顯示 ${filtered.length} / ${state.papers.length} 篇`;
+    const chips = [];
+    if (state.threadFilter !== "all") {
+      chips.push({ label: `軸線：${getThread(state.threadFilter).shortName}`, clear: () => { state.threadFilter = "all"; } });
+    }
+    if (state.eraFilter !== "all") {
+      const e = INITIAL.eras.find(x => x.id === state.eraFilter);
+      chips.push({ label: `時期：${e ? e.label : state.eraFilter}`, clear: () => { state.eraFilter = "all"; } });
+    }
+    if (state.zoneFilter !== "all") {
+      const z = getZone(state.zoneFilter);
+      chips.push({ label: `空間：${z ? z.name : state.zoneFilter}`, clear: () => { state.zoneFilter = "all"; } });
+    }
+    if (state.statusFilter !== "all") {
+      chips.push({ label: `狀態：${statusLabel(state.statusFilter)}`, clear: () => { state.statusFilter = "all"; } });
+    }
+    if (state.onlyMustRead) {
+      chips.push({ label: "★ 核心必讀", clear: () => { state.onlyMustRead = false; } });
+    }
+    const container = document.getElementById("activeChips");
+    container.innerHTML = chips.map((c, idx) =>
+      `<span class="chip">${escapeHtml(c.label)} <button data-chip-idx="${idx}" title="移除">&times;</button></span>`
+    ).join("");
+    container.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        chips[Number(btn.dataset.chipIdx)].clear();
+        renderAll();
+      });
+    });
+  }
+
+  // ===== View 1: Interactive Thread Lineage Graph =====
+  function renderThreadGraph(filtered) {
+    const laneH = 82;
+    const topPad = 56;
+    const leftPad = 148;
+    const rightPad = 50;
+    const minYear = 1980;
+    const maxYear = 2026;
+    const plotW = 920;
+    const svgW = leftPad + plotW + rightPad;
+    const svgH = topPad + INITIAL.threads.length * laneH + 34;
+
+    const xForYear = y => leftPad + ((Math.max(minYear, Math.min(maxYear, y)) - minYear) / (maxYear - minYear)) * plotW;
+
+    // Position nodes with collision staggering
+    const visibleIds = new Set(filtered.map(p => p.id));
+    const coords = {};
+    const laneYearBuckets = {};
+
+    filtered.slice().sort((a, b) => a.year - b.year).forEach(p => {
+      const laneIdx = Math.max(0, INITIAL.threads.findIndex(t => t.id === p.thread));
+      const baseX = xForYear(p.year);
+      const bucketKey = `${laneIdx}-${Math.round(p.year / 2)}`;
+      const count = laneYearBuckets[bucketKey] || 0;
+      laneYearBuckets[bucketKey] = count + 1;
+      const offsetsY = [0, -21, 21, -34, 34];
+      const offsetsX = [0, 14, -12, 24, -22];
+      const y = topPad + laneIdx * laneH + laneH / 2 + offsetsY[count % offsetsY.length];
+      const x = baseX + offsetsX[count % offsetsX.length];
+      coords[p.id] = { x, y, laneIdx, paper: p };
+    });
+
+    // Era shading bands
+    const eraBands = INITIAL.eras.map((e, i) => {
+      const x1 = xForYear(Math.max(minYear, e.range[0]));
+      const x2 = xForYear(Math.min(maxYear, e.range[1] + 0.9));
+      const fill = i % 2 === 0 ? "rgba(255,255,255,0.65)" : "rgba(235,230,218,0.42)";
+      return `
+        <rect x="${x1}" y="28" width="${Math.max(0, x2 - x1)}" height="${svgH - 44}" fill="${fill}" />
+        <text x="${(x1 + x2) / 2}" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#535E69">${escapeHtml(e.label)}</text>
+      `;
+    }).join("");
+
+    // Year gridlines
+    let yearLines = "";
+    for (let yr = 1980; yr <= 2025; yr += 5) {
+      const x = xForYear(yr);
+      yearLines += `
+        <line x1="${x}" y1="30" x2="${x}" y2="${svgH - 22}" stroke="#DDD7C8" stroke-dasharray="3,4" />
+        <text x="${x}" y="${svgH - 7}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#7C858F">${yr}</text>
+      `;
+    }
+
+    // Swimlane rows
+    const lanesSvg = INITIAL.threads.map((t, i) => {
+      const yTop = topPad + i * laneH;
+      return `
+        <line x1="12" y1="${yTop}" x2="${svgW - 12}" y2="${yTop}" stroke="#EAE4D7" />
+        <rect x="12" y="${yTop + 18}" width="4" height="${laneH - 36}" rx="2" fill="${t.color}" />
+        <text x="24" y="${yTop + laneH / 2 - 4}" font-size="12.5" font-weight="700" fill="#1D232A">${escapeHtml(t.shortName)}</text>
+        <text x="24" y="${yTop + laneH / 2 + 12}" font-size="10.5" fill="#7C858F">${filtered.filter(p => p.thread === t.id).length} 篇文獻</text>
+      `;
+    }).join("");
+
+    // Edges
+    const activeFocusId = state.hoveredId || state.selectedId;
+    const focusSet = activeFocusId ? getLineageSet(activeFocusId) : null;
+
+    let edgesSvg = "";
+    filtered.forEach(p => {
+      const target = coords[p.id];
+      if (!target) return;
+      (p.buildsOn || []).forEach(srcId => {
+        if (!visibleIds.has(srcId)) return;
+        const src = coords[srcId];
+        if (!src) return;
+        const dx = Math.max(30, (target.x - src.x) * 0.45);
+        const pathD = `M ${src.x + 8} ${src.y} C ${src.x + dx} ${src.y}, ${target.x - dx} ${target.y}, ${target.x - 10} ${target.y}`;
+        const isHighlighted = focusSet && focusSet.has(p.id) && focusSet.has(srcId);
+        const isDimmed = focusSet && !isHighlighted;
+        const tColor = getThread(p.thread).color;
+        edgesSvg += `
+          <path class="graph-edge ${isDimmed ? "dimmed" : ""} ${isHighlighted ? "highlighted" : ""}"
+                d="${pathD}"
+                stroke="${isHighlighted ? tColor : "#B8B0A0"}"
+                stroke-width="${isHighlighted ? 2.4 : 1.35}"
+                opacity="${isHighlighted ? 0.95 : 0.6}"
+                marker-end="${isHighlighted ? "url(#arrowActive)" : "url(#arrowMuted)"}" />
+        `;
+      });
+    });
+
+    // Nodes
+    let nodesSvg = "";
+    filtered.forEach(p => {
+      const c = coords[p.id];
+      if (!c) return;
+      const t = getThread(p.thread);
+      const isSelected = state.selectedId === p.id;
+      const isDimmed = focusSet && !focusSet.has(p.id);
+      const r = p.mustRead ? 8.5 : 6.2;
+      const label = `${p.shortAuthor} (${p.year})`;
+
+      nodesSvg += `
+        <g class="graph-node ${isDimmed ? "dimmed" : ""}" data-node-id="${p.id}" transform="translate(${c.x}, ${c.y})">
+          ${p.mustRead ? `<circle r="${r + 4.2}" fill="${t.color}" opacity="0.16" />` : ""}
+          ${isSelected ? `<circle r="${r + 6.5}" fill="none" stroke="${t.color}" stroke-width="2" stroke-dasharray="3,2" />` : ""}
+          <circle r="${r}" fill="${p.status === "done" ? t.color : "#FFFFFF"}" stroke="${t.color}" stroke-width="${p.mustRead ? 2.8 : 2.1}" />
+          ${p.status === "reading" ? `<circle r="3" fill="${t.color}" />` : ""}
+          <rect x="${r + 5}" y="-10" width="${Math.min(138, label.length * 6.5 + 10)}" height="19" rx="4" fill="rgba(255,255,255,0.88)" stroke="${isSelected ? t.color : "rgba(226,221,208,0.85)"}" stroke-width="1" />
+          <text x="${r + 10}" y="3" font-size="10.8" font-weight="${p.mustRead || isSelected ? "700" : "500"}" fill="#1D232A">${escapeHtml(label)}</text>
+        </g>
+      `;
+    });
+
+    // Research Gaps
+    const gapsHtml = INITIAL.researchGaps.map(g => `
+      <div class="gap-card">
+        <h3>${escapeHtml(g.title)}</h3>
+        <p>${escapeHtml(g.desc)}</p>
+        <div class="gap-links">
+          ${g.relatedIds.map(rid => {
+            const rp = getPaper(rid);
+            if (!rp) return "";
+            return `<button class="gap-link-btn" data-open-id="${rp.id}">${escapeHtml(rp.shortAuthor)} ${rp.year}</button>`;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    return `
+      <div class="graph-panel">
+        <div class="graph-header">
+          <h2>學術脈絡演進圖譜（1981–2025 · 承襲與典範轉移）</h2>
+          <div class="graph-legend">
+            <span class="legend-item"><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#2E6F65" opacity="0.18"/><circle cx="8" cy="8" r="4.5" fill="#fff" stroke="#2E6F65" stroke-width="2"/></svg> 核心必讀</span>
+            <span class="legend-item"><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="#2E6F65" stroke="#2E6F65" stroke-width="2"/></svg> 已讀完</span>
+            <span class="legend-item"><svg width="24" height="12"><line x1="2" y1="6" x2="20" y2="6" stroke="#8C8577" stroke-width="1.6"/><polygon points="20,6 15,3 15,9" fill="#8C8577"/></svg> 承襲／修正／整合關係</span>
+            <span style="color:#7C858F;">點擊節點查看詳情與寫筆記</span>
+          </div>
+        </div>
+        <div class="graph-scroll">
+          <svg class="graph-svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">
+            <defs>
+              <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ACA493" />
+              </marker>
+              <marker id="arrowActive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E6F65" />
+              </marker>
+            </defs>
+            ${eraBands}
+            ${yearLines}
+            ${lanesSvg}
+            ${edgesSvg}
+            ${nodesSvg}
+          </svg>
+        </div>
+      </div>
+
+      <h3 class="gaps-section-title">四大核心科學爭議與研究切入點（點擊文獻標籤直接定位）</h3>
+      <div class="gaps-grid">${gapsHtml}</div>
+    `;
+  }
+
+  // ===== View 2: Spatial Tectonic Transect =====
+  function renderTransectView(filtered) {
+    const activeZone = state.zoneFilter !== "all" ? getZone(state.zoneFilter) : null;
+
+    // Interactive West-to-East / Onshore-to-Offshore cross section SVG
+    const svg = `
+      <svg width="1020" height="285" viewBox="0 0 1020 285" style="display:block; margin:0 auto;">
+        <defs>
+          <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#DCEBF7" />
+            <stop offset="100%" stop-color="#B9D6EC" />
+          </linearGradient>
+          <linearGradient id="crustGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#E7DFD1" />
+            <stop offset="100%" stop-color="#CFC3AE" />
+          </linearGradient>
+        </defs>
+
+        <!-- Direction headers -->
+        <text x="20" y="20" font-size="12" font-weight="700" fill="#535E69">西（歐亞板塊・陸上成熟碰撞帶）</text>
+        <text x="1000" y="20" text-anchor="end" font-size="12" font-weight="700" fill="#295985">東／南（菲律賓海板塊・臺東外海初期碰撞帶）</text>
+        <text x="510" y="20" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B85D3B">◀━━ 聚合速率 ~80–82 mm/yr (N310°E) ━━▶</text>
+
+        <!-- Sea water fill (right half) -->
+        <rect x="445" y="128" width="560" height="130" fill="url(#oceanGrad)" rx="4" />
+        <line x1="445" y1="128" x2="1005" y2="128" stroke="#5D92BC" stroke-width="1.5" stroke-dasharray="5,4" />
+        <text x="998" y="123" text-anchor="end" font-size="10.5" fill="#295985" font-family="JetBrains Mono, monospace">海平面 0 m</text>
+
+        <!-- Crustal topography & bathymetry profile -->
+        <path d="M 15 62
+                 L 125 78
+                 L 175 112
+                 L 242 98
+                 L 285 124
+                 L 340 100
+                 L 415 112
+                 L 455 128
+                 L 515 198
+                 L 575 204
+                 L 645 152
+                 L 705 158
+                 L 770 218
+                 L 835 122
+                 L 888 126
+                 L 940 232
+                 L 1005 236
+                 L 1005 268
+                 L 15 268 Z"
+              fill="url(#crustGrad)" stroke="#7F735F" stroke-width="1.8" />
+
+        <!-- Pinanshan Conglomerate lens -->
+        <path d="M 175 112 L 242 98 L 280 124 L 265 152 L 185 150 Z" fill="#D99B7E" opacity="0.72" stroke="#B85D3B" stroke-width="1.3" />
+        <!-- Lichi Melange body -->
+        <path d="M 285 124 L 348 101 L 385 158 L 278 164 Z" fill="#7AB3A8" opacity="0.72" stroke="#2E6F65" stroke-width="1.3" />
+        <!-- Huatung Ridge pop-up -->
+        <path d="M 595 196 L 645 152 L 705 158 L 742 208 L 620 222 Z" fill="#5D9EA8" opacity="0.68" stroke="#1F6E7A" stroke-width="1.3" />
+        <!-- Luzon Volcanic Arc (Lutao-Lanyu) -->
+        <path d="M 800 205 L 835 122 L 888 126 L 925 225 Z" fill="#8998BF" opacity="0.72" stroke="#43537D" stroke-width="1.3" />
+
+        <!-- Fault Lines -->
+        <!-- West-dipping Central Range Fault -->
+        <line x1="178" y1="115" x2="115" y2="255" stroke="#B85D3B" stroke-width="2.4" stroke-dasharray="6,3" />
+        <text x="112" y="246" font-size="10.5" font-weight="700" fill="#B85D3B">西傾中央山脈斷層</text>
+
+        <!-- East-dipping Luyeh / Lichi LVF -->
+        <line x1="278" y1="124" x2="345" y2="255" stroke="#C97B2E" stroke-width="2.6" />
+        <text x="305" y="250" font-size="10.5" font-weight="700" fill="#C97B2E">東傾縱谷斷層(鹿野/利吉)</text>
+
+        <!-- Huatung Ridge bivergent thrusts -->
+        <line x1="600" y1="196" x2="660" y2="252" stroke="#1F6E7A" stroke-width="2" />
+        <line x1="735" y1="202" x2="672" y2="252" stroke="#1F6E7A" stroke-width="2" />
+
+        <!-- Clickable Zone Hotspots -->
+        ${[
+          { id: "central-range", x: 75, y: 88, label: "中央山脈東翼" },
+          { id: "pinanshan", x: 222, y: 122, label: "卑南山礫岩" },
+          { id: "lvf-south", x: 282, y: 182, label: "鹿野/利吉斷層" },
+          { id: "lichi-coastal", x: 365, y: 126, label: "利吉層・海階" },
+          { id: "slt", x: 540, y: 178, label: "南縱谷海槽" },
+          { id: "huatung-ridge", x: 672, y: 142, label: "花東海脊" },
+          { id: "taitung-trough-canyon", x: 768, y: 196, label: "臺東海槽・峽谷" },
+          { id: "luzon-huatung", x: 895, y: 152, label: "綠島蘭嶼・花東海盆" }
+        ].map(h => {
+          const isAct = state.zoneFilter === h.id;
+          const z = getZone(h.id);
+          const cnt = state.papers.filter(p => (p.zones || []).includes(h.id)).length;
+          return `
+            <g class="transect-hotspot" data-zone-id="${h.id}" style="cursor:pointer;">
+              <rect x="${h.x - 52}" y="${h.y - 16}" width="104" height="28" rx="14"
+                    fill="${isAct ? z.color : "rgba(255,255,255,0.94)"}"
+                    stroke="${z.color}" stroke-width="${isAct ? 2.5 : 1.5}" />
+              <text x="${h.x}" y="${h.y + 1}" text-anchor="middle" font-size="11" font-weight="700"
+                    fill="${isAct ? "#FFFFFF" : "#1D232A"}">${h.label} (${cnt})</text>
+            </g>
+          `;
+        }).join("")}
+      </svg>
+    `;
+
+    const zoneButtons = `
+      <button class="zone-btn ${state.zoneFilter === "all" ? "active" : ""}" data-zone-id="all">
+        <div class="zone-btn-top"><span class="zone-pos">全剖面</span><span class="filter-count">${state.papers.length}</span></div>
+        <div class="zone-title">顯示全區段文獻</div>
+      </button>
+    ` + INITIAL.zones.map(z => {
+      const cnt = state.papers.filter(p => (p.zones || []).includes(z.id)).length;
+      return `
+        <button class="zone-btn ${state.zoneFilter === z.id ? "active" : ""}" data-zone-id="${z.id}">
+          <div class="zone-btn-top">
+            <span class="zone-pos">${escapeHtml(z.position)}</span>
+            <span class="filter-count">${cnt}</span>
+          </div>
+          <div class="zone-title" style="color:${state.zoneFilter === z.id ? z.color : "inherit"}">${escapeHtml(z.name)}</div>
+        </button>
+      `;
+    }).join("");
+
+    const banner = activeZone ? `
+      <div class="zone-banner" style="border-left:4px solid ${activeZone.color}">
+        <div>
+          <h3>${escapeHtml(activeZone.name)} <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted);font-weight:400;">${escapeHtml(activeZone.en)}</span></h3>
+          <p>${escapeHtml(activeZone.summary)}</p>
+        </div>
+        <button class="btn btn-sm" data-zone-id="all">檢視全區</button>
+      </div>
+    ` : "";
+
+    return `
+      <div class="transect-card">
+        <div class="graph-header">
+          <h2>由陸至海地質構造剖面（點擊任一單元篩選對應文獻）</h2>
+          <span style="font-size:12px;color:var(--ink-muted);">卑南山縫合帶 ⇄ 臺東平原 ⇄ 南縱谷海槽・花東海脊・臺東峽谷</span>
+        </div>
+        <div class="transect-svg-wrap">${svg}</div>
+        <div class="zone-strip">${zoneButtons}</div>
+      </div>
+      ${banner}
+      <div class="cards-grid">${renderCardsHtml(filtered)}</div>
+    `;
+  }
+
+  // ===== View 3: Cards Grid =====
+  function renderCardsHtml(filtered) {
+    if (filtered.length === 0) {
+      return `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--ink-muted);">沒有符合目前篩選條件的文獻，請嘗試清除搜尋或篩選條件。</div>`;
+    }
+    return filtered.slice().sort((a, b) => b.year - a.year).map(p => {
+      const t = getThread(p.thread);
+      const isSelected = state.selectedId === p.id;
+      return `
+        <article class="paper-card ${isSelected ? "selected" : ""}" data-card-id="${p.id}">
+          <div class="card-top">
+            <div>
+              <span class="year-badge">${p.year}</span>
+              ${p.mustRead ? `<span class="star-mark" title="核心必讀">★</span>` : ""}
+            </div>
+            <span class="thread-tag" style="background:${t.bg};color:${t.color};">${escapeHtml(t.shortName)}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(p.title)}</h3>
+          <div class="card-authors">${escapeHtml(p.authors)}</div>
+          <div class="card-journal">${escapeHtml(p.journal)}</div>
+          <p class="card-findings">${escapeHtml(p.keyFindings)}</p>
+          <div class="card-footer">
+            <span class="status-badge status-${p.status}">${statusLabel(p.status)}${p.notes ? " · 有筆記" : ""}</span>
+            ${p.doi ? `<a class="doi-link" href="https://doi.org/${encodeURIComponent(p.doi)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">DOI ↗</a>` : `<span style="color:var(--ink-muted);font-size:11px;">中文／特刊</span>`}
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  // ===== View 4: Sortable Matrix Table =====
+  function renderMatrixView(filtered) {
+    const dir = state.sortDir === "asc" ? 1 : -1;
+    const sorted = filtered.slice().sort((a, b) => {
+      const f = state.sortField;
+      if (f === "year") return (a.year - b.year) * dir;
+      if (f === "author") return a.authors.localeCompare(b.authors) * dir;
+      if (f === "thread") return a.thread.localeCompare(b.thread) * dir;
+      if (f === "status") return a.status.localeCompare(b.status) * dir;
+      return (a.year - b.year) * dir;
+    });
+
+    const arrow = f => state.sortField === f ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
+
+    return `
+      <div class="matrix-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th data-sort="year">年份${arrow("year")}</th>
+              <th data-sort="author">作者${arrow("author")}</th>
+              <th>篇名與期刊</th>
+              <th data-sort="thread">研究軸線${arrow("thread")}</th>
+              <th>研究方法／資料</th>
+              <th>核心重點與結論</th>
+              <th data-sort="status">狀態${arrow("status")}</th>
+              <th>DOI</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sorted.map(p => {
+              const t = getThread(p.thread);
+              return `
+                <tr class="${state.selectedId === p.id ? "selected" : ""}" data-row-id="${p.id}">
+                  <td style="font-family:var(--font-mono);font-weight:700;white-space:nowrap;">${p.year}${p.mustRead ? ' <span class="star-mark">★</span>' : ""}</td>
+                  <td style="min-width:120px;">${escapeHtml(p.shortAuthor)}</td>
+                  <td style="min-width:220px;">
+                    <div style="font-weight:600;color:var(--ink-primary);">${escapeHtml(p.title)}</div>
+                    <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">${escapeHtml(p.journal)}</div>
+                  </td>
+                  <td><span class="thread-tag" style="background:${t.bg};color:${t.color};white-space:nowrap;">${escapeHtml(t.shortName)}</span></td>
+                  <td style="min-width:140px;color:var(--ink-secondary);">${escapeHtml(p.method)}</td>
+                  <td style="min-width:230px;color:var(--ink-secondary);">${escapeHtml(p.keyFindings)}</td>
+                  <td><span class="status-badge status-${p.status}">${statusLabel(p.status)}</span></td>
+                  <td style="white-space:nowrap;">
+                    ${p.doi ? `<a class="doi-link" href="https://doi.org/${encodeURIComponent(p.doi)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">開啟 ↗</a>` : "—"}
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // ===== Right Inspector Drawer =====
+  function renderInspector() {
+    const inspector = document.getElementById("inspector");
+    const body = document.getElementById("inspectorBody");
+    const closeBtn = document.getElementById("btnCloseInspector");
+    const p = state.selectedId ? getPaper(state.selectedId) : null;
+
+    if (!p) {
+      inspector.classList.add("empty");
+      closeBtn.style.display = "none";
+      body.innerHTML = `
+        <div class="inspector-empty-state">
+          <div style="font-size:32px;opacity:0.6;">🧭</div>
+          <h3>點選任一篇文獻查看脈絡</h3>
+          <p style="font-size:12.5px;line-height:1.6;">
+            你可以在左側「脈絡圖譜」、「海陸構造剖面」、「文獻卡片」或「總表」點擊文獻，檢視其上下游承襲關係、一鍵複製引用格式，並即時撰寫會自動保存在本機的個人研究筆記。
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    inspector.classList.remove("empty");
+    closeBtn.style.display = "inline-flex";
+    const t = getThread(p.thread);
+
+    const upstream = (p.buildsOn || []).map(id => ({
+      paper: getPaper(id),
+      label: (p.relationLabels && p.relationLabels[id]) || "前導基礎"
+    })).filter(x => x.paper);
+
+    const downstream = state.papers
+      .filter(other => (other.buildsOn || []).includes(p.id))
+      .map(other => ({
+        paper: other,
+        label: (other.relationLabels && other.relationLabels[p.id]) || "後續延伸"
+      }));
+
+    const zoneTags = (p.zones || []).map(zid => {
+      const z = getZone(zid);
+      return z ? `<span class="chip" style="border-color:${z.color};color:${z.color};">${escapeHtml(z.name)}</span>` : "";
+    }).join("");
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="thread-tag" style="background:${t.bg};color:${t.color};">${escapeHtml(t.name)}</span>
+        <span class="year-badge">${p.year}</span>
+      </div>
+
+      <h3 class="insp-title">${escapeHtml(p.title)}</h3>
+
+      <div class="insp-meta-box">
+        <div class="insp-meta-row"><span class="insp-meta-label">作者</span><span>${escapeHtml(p.authors)}</span></div>
+        <div class="insp-meta-row"><span class="insp-meta-label">出處</span><span>${escapeHtml(p.journal)}</span></div>
+        <div class="insp-meta-row"><span class="insp-meta-label">方法</span><span>${escapeHtml(p.method || "—")}</span></div>
+        <div class="insp-meta-row"><span class="insp-meta-label">DOI</span><span>${p.doi ? `<a class="doi-link" href="https://doi.org/${encodeURIComponent(p.doi)}" target="_blank" rel="noopener">${escapeHtml(p.doi)} ↗</a>` : "無（中文論文／地調所圖幅）"}</span></div>
+      </div>
+
+      <div>
+        <div class="insp-section-label">閱讀狀態與快速操作</div>
+        <div class="insp-controls">
+          <button class="btn btn-sm ${p.status === "unread" ? "btn-primary" : ""}" data-set-status="unread">待讀</button>
+          <button class="btn btn-sm ${p.status === "reading" ? "btn-primary" : ""}" data-set-status="reading">精讀中</button>
+          <button class="btn btn-sm ${p.status === "done" ? "btn-primary" : ""}" data-set-status="done">已讀完</button>
+          <button class="btn btn-sm" id="btnToggleStar">${p.mustRead ? "★ 已標核心必讀" : "☆ 設為核心必讀"}</button>
+        </div>
+        <div class="insp-controls" style="margin-top:6px;">
+          <button class="btn btn-sm" id="btnCopyApa">複製 APA 引用</button>
+          <button class="btn btn-sm" id="btnCopyBib">複製 BibTeX</button>
+          <button class="btn btn-sm" id="btnEditPaper">編輯</button>
+          <button class="btn btn-sm btn-danger" id="btnDeletePaper">刪除</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="insp-section-label">核心貢獻與結論</div>
+        <p style="margin:0;font-size:13px;color:var(--ink-secondary);line-height:1.6;">${escapeHtml(p.keyFindings)}</p>
+      </div>
+
+      ${zoneTags ? `<div><div class="insp-section-label">對應海陸空間單元</div><div class="active-chips">${zoneTags}</div></div>` : ""}
+
+      <div>
+        <div class="insp-section-label">脈絡關聯（承先啟後）</div>
+        <div class="rel-list">
+          ${upstream.length === 0 && downstream.length === 0 ? `<div style="font-size:12px;color:var(--ink-muted);">尚無建立上下游關聯。</div>` : ""}
+          ${upstream.map(u => `
+            <button class="rel-item" data-jump-id="${u.paper.id}">
+              <div class="rel-item-top"><span>← 承襲自 (${escapeHtml(u.label)})</span><span>${u.paper.year}</span></div>
+              <div class="rel-item-title">${escapeHtml(u.paper.shortAuthor)} — ${escapeHtml(u.paper.title)}</div>
+            </button>
+          `).join("")}
+          ${downstream.map(d => `
+            <button class="rel-item" data-jump-id="${d.paper.id}">
+              <div class="rel-item-top"><span>→ 後續延伸 (${escapeHtml(d.label)})</span><span>${d.paper.year}</span></div>
+              <div class="rel-item-title">${escapeHtml(d.paper.shortAuthor)} — ${escapeHtml(d.paper.title)}</div>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div>
+        <div class="insp-section-label">個人研究筆記（自動儲存）</div>
+        <textarea id="inspNotes" class="notes-area" placeholder="記錄你的閱讀心得、震測剖面對應頁數、可用於論文前言或討論的關鍵數據...">${escapeHtml(p.notes || "")}</textarea>
+        <div class="save-hint" id="saveHint">修改會自動存於本機瀏覽器</div>
+      </div>
+    `;
+
+    // Bind Inspector Controls
+    body.querySelectorAll("[data-set-status]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        p.status = btn.dataset.setStatus;
+        saveState();
+        renderAll();
+        showToast(`已更新狀態為「${statusLabel(p.status)}」`);
+      });
+    });
+
+    document.getElementById("btnToggleStar").addEventListener("click", () => {
+      p.mustRead = !p.mustRead;
+      saveState();
+      renderAll();
+      showToast(p.mustRead ? "已標記為核心必讀文獻" : "已取消核心必讀標記");
+    });
+
+    document.getElementById("btnCopyApa").addEventListener("click", () => {
+      const apa = `${p.authors} (${p.year}). ${p.title}. ${p.journal}.${p.doi ? " https://doi.org/" + p.doi : ""}`;
+      copyToClipboard(apa, "已複製 APA 引用格式");
+    });
+
+    document.getElementById("btnCopyBib").addEventListener("click", () => {
+      copyToClipboard(formatBibTeX(p), "已複製 BibTeX 格式");
+    });
+
+    document.getElementById("btnEditPaper").addEventListener("click", () => openPaperModal(p));
+
+    document.getElementById("btnDeletePaper").addEventListener("click", () => {
+      if (!confirm(`確定要刪除「${p.shortAuthor} (${p.year})」嗎？`)) return;
+      state.papers = state.papers.filter(x => x.id !== p.id);
+      state.selectedId = null;
+      saveState();
+      renderAll();
+      showToast("已刪除該篇文獻");
+    });
+
+    body.querySelectorAll("[data-jump-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.selectedId = btn.dataset.jumpId;
+        renderAll();
+      });
+    });
+
+    const notesEl = document.getElementById("inspNotes");
+    notesEl.addEventListener("input", () => {
+      p.notes = notesEl.value;
+      saveState();
+      document.getElementById("saveHint").textContent = "已自動儲存於 " + new Date().toLocaleTimeString();
+    });
+  }
+
+  // ===== Main Render Loop =====
+  function renderMain() {
+    const filtered = getFilteredPapers();
+    renderActiveChips(filtered);
+
+    document.querySelectorAll(".view-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.view === state.view);
+    });
+
+    const container = document.getElementById("viewContent");
+    if (state.view === "graph") {
+      container.innerHTML = renderThreadGraph(filtered);
+      container.querySelectorAll(".graph-node").forEach(node => {
+        const nid = node.dataset.nodeId;
+        node.addEventListener("click", () => {
+          state.selectedId = nid;
+          renderAll();
+        });
+        node.addEventListener("mouseenter", () => {
+          if (state.hoveredId !== nid) {
+            state.hoveredId = nid;
+            highlightGraphLineage(nid);
+          }
+        });
+        node.addEventListener("mouseleave", () => {
+          state.hoveredId = null;
+          highlightGraphLineage(state.selectedId);
+        });
+      });
+      container.querySelectorAll("[data-open-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedId = btn.dataset.openId;
+          renderAll();
+        });
+      });
+    } else if (state.view === "transect") {
+      container.innerHTML = renderTransectView(filtered);
+      container.querySelectorAll("[data-zone-id]").forEach(el => {
+        el.addEventListener("click", () => {
+          const zid = el.dataset.zoneId;
+          state.zoneFilter = state.zoneFilter === zid && zid !== "all" ? "all" : zid;
+          renderAll();
+        });
+      });
+      bindCardClicks(container);
+    } else if (state.view === "cards") {
+      container.innerHTML = `<div class="cards-grid">${renderCardsHtml(filtered)}</div>`;
+      bindCardClicks(container);
+    } else if (state.view === "matrix") {
+      container.innerHTML = renderMatrixView(filtered);
+      container.querySelectorAll("th[data-sort]").forEach(th => {
+        th.addEventListener("click", () => {
+          const f = th.dataset.sort;
+          if (state.sortField === f) {
+            state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          } else {
+            state.sortField = f;
+            state.sortDir = "asc";
+          }
+          renderMain();
+        });
+      });
+      container.querySelectorAll("tr[data-row-id]").forEach(tr => {
+        tr.addEventListener("click", () => {
+          state.selectedId = tr.dataset.rowId;
+          renderAll();
+        });
+      });
+    }
+  }
+
+  function highlightGraphLineage(focusId) {
+    const svg = document.querySelector(".graph-svg");
+    if (!svg) return;
+    if (!focusId) {
+      svg.querySelectorAll(".graph-node, .graph-edge").forEach(el => {
+        el.classList.remove("dimmed", "highlighted");
+      });
+      return;
+    }
+    const set = getLineageSet(focusId);
+    svg.querySelectorAll(".graph-node").forEach(el => {
+      el.classList.toggle("dimmed", !set.has(el.dataset.nodeId));
+    });
+  }
+
+  function bindCardClicks(container) {
+    container.querySelectorAll(".paper-card").forEach(card => {
+      card.addEventListener("click", () => {
+        state.selectedId = card.dataset.cardId;
+        renderAll();
+      });
+    });
+  }
+
+  function renderAll() {
+    renderSidebar();
+    renderMain();
+    renderInspector();
+  }
+
+  // ===== Citations & Export =====
+  function formatBibTeX(p) {
+    const key = p.id.replace(/[^a-zA-Z0-9_]/g, "");
+    return [
+      `@article{${key},`,
+      `  author  = {${p.authors}},`,
+      `  title   = {${p.title}},`,
+      `  journal = {${p.journal}},`,
+      `  year    = {${p.year}},`,
+      p.doi ? `  doi     = {${p.doi}},` : null,
+      `}`
+    ].filter(Boolean).join("\n");
+  }
+
+  function copyToClipboard(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+    } else {
+      fallbackCopy(text, msg);
+    }
+  }
+
+  function fallbackCopy(text, msg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(msg);
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function handleExport(type) {
+    const list = getFilteredPapers().slice().sort((a, b) => a.year - b.year);
+    if (type === "csv") {
+      const headers = ["年份", "作者", "篇名", "期刊/出處", "DOI", "研究軸線", "方法", "核心重點", "閱讀狀態", "核心必讀", "個人筆記"];
+      const esc = v => `"${String(v || "").replace(/"/g, '""')}"`;
+      const rows = list.map(p => [
+        p.year, p.authors, p.title, p.journal, p.doi,
+        getThread(p.thread).name, p.method, p.keyFindings,
+        statusLabel(p.status), p.mustRead ? "是" : "否", p.notes
+      ].map(esc).join(","));
+      downloadFile("litthread_taitung_geology.csv", "\uFEFF" + [headers.join(","), ...rows].join("\r\n"), "text/csv;charset=utf-8");
+      showToast(`已匯出 ${list.length} 篇文獻至 CSV`);
+    } else if (type === "bibtex") {
+      const bib = list.map(formatBibTeX).join("\n\n");
+      downloadFile("litthread_taitung_geology.bib", bib, "text/plain;charset=utf-8");
+      showToast(`已匯出 ${list.length} 篇 BibTeX`);
+    } else if (type === "markdown") {
+      let md = `# 文脈 LitThread — 臺東卑南山至臺東外海文獻脈絡報告\n\n匯出日期：${new Date().toLocaleDateString()}\n收錄篇數：${list.length} 篇\n\n`;
+      INITIAL.threads.forEach(t => {
+        const sub = list.filter(p => p.thread === t.id);
+        if (!sub.length) return;
+        md += `## ${t.name}\n> ${t.description}\n\n`;
+        sub.forEach(p => {
+          md += `- **${p.shortAuthor} (${p.year})**${p.mustRead ? " ★" : ""}：*${p.title}*. ${p.journal}${p.doi ? ` ([DOI](https://doi.org/${p.doi}))` : ""}\n  - **核心重點**：${p.keyFindings}\n`;
+          if (p.notes) md += `  - **個人筆記**：${p.notes}\n`;
+        });
+        md += "\n";
+      });
+      downloadFile("litthread_taitung_report.md", md, "text/markdown;charset=utf-8");
+      showToast("已匯出 Markdown 脈絡報告");
+    } else if (type === "json") {
+      downloadFile("litthread_backup.json", JSON.stringify({ papers: state.papers, exportedAt: new Date().toISOString() }, null, 2), "application/json;charset=utf-8");
+      showToast("已下載 JSON 專案備份");
+    }
+  }
+
+  // ===== Add / Edit Modal =====
+  function openPaperModal(paper) {
+    const modal = document.getElementById("paperModal");
+    document.getElementById("modalTitle").textContent = paper ? "編輯文獻資訊" : "新增文獻至工作台";
+
+    const fThread = document.getElementById("fThread");
+    fThread.innerHTML = INITIAL.threads.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join("");
+
+    const fZone = document.getElementById("fZone");
+    fZone.innerHTML = `<option value="">（不指定）</option>` + INITIAL.zones.map(z => `<option value="${z.id}">${escapeHtml(z.name)}</option>`).join("");
+
+    const fBuildsOn = document.getElementById("fBuildsOn");
+    fBuildsOn.innerHTML = `<option value="">（無前導關聯）</option>` + state.papers
+      .filter(x => !paper || x.id !== paper.id)
+      .slice().sort((a, b) => a.year - b.year)
+      .map(x => `<option value="${x.id}">${x.year} · ${escapeHtml(x.shortAuthor)} — ${escapeHtml(x.title.slice(0, 42))}</option>`)
+      .join("");
+
+    document.getElementById("fId").value = paper ? paper.id : "";
+    document.getElementById("fYear").value = paper ? paper.year : 2025;
+    document.getElementById("fThread").value = paper ? paper.thread : INITIAL.threads[0].id;
+    document.getElementById("fTitle").value = paper ? paper.title : "";
+    document.getElementById("fAuthors").value = paper ? paper.authors : "";
+    document.getElementById("fShortAuthor").value = paper ? paper.shortAuthor : "";
+    document.getElementById("fJournal").value = paper ? paper.journal : "";
+    document.getElementById("fDoi").value = paper ? paper.doi : "";
+    document.getElementById("fMethod").value = paper ? paper.method : "";
+    document.getElementById("fZone").value = paper && paper.zones && paper.zones[0] ? paper.zones[0] : "";
+    document.getElementById("fBuildsOn").value = paper && paper.buildsOn && paper.buildsOn[0] ? paper.buildsOn[0] : "";
+    document.getElementById("fFindings").value = paper ? paper.keyFindings : "";
+    document.getElementById("fMustRead").checked = paper ? !!paper.mustRead : false;
+
+    modal.classList.add("open");
+  }
+
+  function closePaperModal() {
+    document.getElementById("paperModal").classList.remove("open");
+  }
+
+  // ===== Event Wiring =====
+  function initEvents() {
+    // Search
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    searchInput.addEventListener("input", () => {
+      state.search = searchInput.value;
+      searchClear.classList.toggle("visible", !!state.search);
+      renderMain();
+    });
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      state.search = "";
+      searchClear.classList.remove("visible");
+      renderMain();
+    });
+
+    // Sidebar delegation
+    document.getElementById("threadFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-thread]");
+      if (!btn) return;
+      state.threadFilter = btn.dataset.thread;
+      renderAll();
+    });
+
+    document.getElementById("eraFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-era]");
+      if (!btn) return;
+      state.eraFilter = btn.dataset.era;
+      renderAll();
+    });
+
+    document.getElementById("statusFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-status]");
+      if (!btn) return;
+      state.statusFilter = btn.dataset.status;
+      renderAll();
+    });
+
+    document.getElementById("onlyMustRead").addEventListener("change", e => {
+      state.onlyMustRead = e.target.checked;
+      renderAll();
+    });
+
+    document.getElementById("btnClearFilters").addEventListener("click", () => {
+      state.search = "";
+      searchInput.value = "";
+      searchClear.classList.remove("visible");
+      state.threadFilter = "all";
+      state.eraFilter = "all";
+      state.statusFilter = "all";
+      state.zoneFilter = "all";
+      state.onlyMustRead = false;
+      renderAll();
+    });
+
+    // View tabs
+    document.querySelectorAll(".view-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        renderMain();
+      });
+    });
+
+    // Close inspector selection
+    document.getElementById("btnCloseInspector").addEventListener("click", () => {
+      state.selectedId = null;
+      renderAll();
+    });
+
+    // Export dropdown
+    const dd = document.getElementById("exportDropdown");
+    document.getElementById("btnExportMenu").addEventListener("click", e => {
+      e.stopPropagation();
+      dd.classList.toggle("open");
+    });
+    document.addEventListener("click", () => dd.classList.remove("open"));
+    dd.querySelectorAll("[data-export]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        dd.classList.remove("open");
+        handleExport(btn.dataset.export);
+      });
+    });
+
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      dd.classList.remove("open");
+      document.getElementById("jsonFileInput").click();
+    });
+
+    document.getElementById("jsonFileInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.papers)) throw new Error("格式不符");
+          state.papers = parsed.papers;
+          state.selectedId = null;
+          saveState();
+          renderAll();
+          showToast(`成功匯入 ${state.papers.length} 篇文獻！`);
+        } catch (err) {
+          showToast("匯入失敗：JSON 檔案格式不正確");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnResetData").addEventListener("click", () => {
+      dd.classList.remove("open");
+      if (!confirm(`確定要重設為初始的臺東卑南山至外海 ${INITIAL.papers.length} 篇預設文獻嗎？（本機筆記與自訂文獻將會清除）`)) return;
+      state.papers = deepClone(INITIAL.papers);
+      state.selectedId = null;
+      saveState();
+      renderAll();
+      showToast("已重設為預設文獻資料集");
+    });
+
+    // Modal
+    document.getElementById("btnAddPaper").addEventListener("click", () => openPaperModal(null));
+    document.getElementById("btnCloseModal").addEventListener("click", closePaperModal);
+    document.getElementById("btnCancelModal").addEventListener("click", closePaperModal);
+    document.getElementById("paperModal").addEventListener("click", e => {
+      if (e.target.id === "paperModal") closePaperModal();
+    });
+
+    document.getElementById("paperForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = document.getElementById("fId").value;
+      const year = Number(document.getElementById("fYear").value);
+      const authors = document.getElementById("fAuthors").value.trim();
+      const shortAuthor = document.getElementById("fShortAuthor").value.trim() || authors.split(",")[0];
+      const zoneVal = document.getElementById("fZone").value;
+      const buildsOnVal = document.getElementById("fBuildsOn").value;
+
+      if (id) {
+        const existing = getPaper(id);
+        if (existing) {
+          existing.year = year;
+          existing.era = inferEra(year);
+          existing.thread = document.getElementById("fThread").value;
+          existing.title = document.getElementById("fTitle").value.trim();
+          existing.authors = authors;
+          existing.shortAuthor = shortAuthor;
+          existing.journal = document.getElementById("fJournal").value.trim();
+          existing.doi = document.getElementById("fDoi").value.trim();
+          existing.method = document.getElementById("fMethod").value.trim();
+          existing.zones = zoneVal ? [zoneVal] : existing.zones;
+          existing.buildsOn = buildsOnVal ? [buildsOnVal] : [];
+          existing.keyFindings = document.getElementById("fFindings").value.trim();
+          existing.mustRead = document.getElementById("fMustRead").checked;
+        }
+        showToast("已更新文獻資訊");
+      } else {
+        const newPaper = {
+          id: "custom-" + Date.now(),
+          year,
+          era: inferEra(year),
+          thread: document.getElementById("fThread").value,
+          title: document.getElementById("fTitle").value.trim(),
+          authors,
+          shortAuthor,
+          journal: document.getElementById("fJournal").value.trim(),
+          doi: document.getElementById("fDoi").value.trim(),
+          method: document.getElementById("fMethod").value.trim(),
+          zones: zoneVal ? [zoneVal] : [],
+          buildsOn: buildsOnVal ? [buildsOnVal] : [],
+          relationLabels: buildsOnVal ? { [buildsOnVal]: "相關延伸" } : {},
+          keyFindings: document.getElementById("fFindings").value.trim(),
+          mustRead: document.getElementById("fMustRead").checked,
+          status: "unread",
+          notes: ""
+        };
+        state.papers.push(newPaper);
+        state.selectedId = newPaper.id;
+        showToast("已新增文獻至工作台");
+      }
+      saveState();
+      closePaperModal();
+      renderAll();
+    });
+  }
+
+  // ===== Boot =====
+  loadState();
+  // Select a landmark paper by default so the right inspector immediately feels rich and helpful
+  if (state.papers.length > 0) {
+    const featured = getPaper("shyu-2008") || state.papers[0];
+    state.selectedId = featured.id;
+  }
+  initEvents();
+  renderAll();
+})();
+
+</script>
+</body>
+</html>
